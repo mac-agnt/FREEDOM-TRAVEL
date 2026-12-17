@@ -5,9 +5,11 @@ import { KPI_DEFS } from "../../logic/data";
 import BriefWidget from "./brief/BriefWidget";
 import { Ico } from "./work/Ico";
 import HomeBots from "./HomeBots";
+import { go, inBrand, useTravel } from "../../travel/store";
+import { addDays, eur, rel, todayISO } from "../../travel/util";
 
 /* Home's right rail: the flip clock, then the widgets the owner chose (Morning brief,
-   Agents, My work, Today's numbers, Site visits, Activity) as cards. Edit adds
+   Agents, My work, Today's numbers, Travel desk, Activity) as cards. Edit adds
    and removes them; every list and handler comes from v. */
 
 type Props = { v: any };
@@ -206,34 +208,47 @@ function KpiWidget({ v, i, edit, leaving, remove }: W) {
   );
 }
 
-function VisitsWidget({ v, i, edit, leaving, remove }: W) {
-  const visits: Visit[] = v.visitWidget || [];
-  const flagged = visits.filter((x) => x.dot === "var(--warn)").length;
+/* The travel desk's to-do: each row is a count that needs someone, with one button
+   that opens the page already filtered to it. Replaces the old site-visits card. */
+function VisitsWidget({ i, edit, leaving, remove }: W) {
+  const s = useTravel();
+  const f = inBrand(s);
+  const today = todayISO();
+  const unassigned = s.enquiries.filter(f).filter((e) => e.stage === "new" && !e.consultant).length;
+  const chase = s.quotes.filter(f).filter((q) => (q.status === "sent" || q.status === "viewed") && q.sent && q.sent <= addDays(today, -2)).length;
+  const docIssues = s.bookings.filter(f).filter((b) => b.docs === "issue" && b.depart >= today && b.depart <= addDays(today, 7));
+  const overdue = s.payments.filter((p) => (p.kind === "balance" || p.kind === "deposit") && !p.paid && p.due < today && f(s.bookings.find((b) => b.id === p.bookingId) || { brand: "freedom" as const }));
+  const murphy = s.itineraries.find((x) => x.id === "it-murphy");
+  const murphyQ = s.quotes.find((q) => q.itineraryId === "it-murphy");
+  const hayes = s.enquiries.find((e) => e.id === "enq-hayes");
+  type Row = { key: string; n: string; title: string; sub: string; tone?: "warn" | "bad"; act: string; go: () => void };
+  const rows: Row[] = [];
+  if (docIssues.length) rows.push({ key: "docs", n: String(docIssues.length), title: `${s.travellers.find((t) => t.id === docIssues[0].travellerId)?.last || docIssues[0].title} travel pack held`, sub: `Departs ${rel(docIssues[0].depart, today)}. Transfer voucher does not match the hotel`, tone: "bad", act: "Review", go: () => go("Documents", { docId: "doc-gleeson-transfer" }) });
+  if (murphy && f(murphy) && (!murphyQ || murphyQ.status === "draft")) rows.push({ key: "murphy", n: "1", title: "Murphy itinerary ready to quote", sub: "Rome, Naples, MSC cruise, Barcelona. Atlas finished the rate checks", act: "Open", go: () => go("Builder", { itineraryId: "it-murphy" }) });
+  if (unassigned) rows.push({ key: "assign", n: String(unassigned), title: "New enquiries not assigned", sub: "Echo suggests a consultant by specialism", tone: "warn", act: "Assign", go: () => go("Enquiries", { filter: "unassigned" }) });
+  if (chase) rows.push({ key: "chase", n: String(chase), title: "Quotes with no reply after 48 hours", sub: "Echo has a follow-up drafted for each", act: "Follow up", go: () => go("Quotes", { filter: "followup" }) });
+  if (overdue.length) rows.push({ key: "pay", n: String(overdue.length), title: "Balances overdue", sub: eur(overdue.reduce((a, p) => a + p.amount, 0)) + " outstanding", tone: "warn", act: "Chase", go: () => go("Payments") });
+  if (hayes && f(hayes) && hayes.stage === "new") rows.push({ key: "hayes", n: "1", title: "Solo Sicily place for Margaret Hayes", sub: "No single supplement. May departure has places", act: "Assign place", go: () => go("Enquiries", { enquiryId: "enq-hayes" }) });
   return (
     <Card
       className={cls("hm-w", edit && "is-edit", leaving && "is-leaving")}
       style={{ "--i": i } as CSSProperties}
-      title="Site visits this week"
-      meta={visits.length + " booked" + (flagged ? " · " + flagged + " needs an installer" : "")}
-      actions={edit ? <Remove what="Site visits" on={remove} /> : undefined}
+      title="Travel desk"
+      meta={rows.length ? rows.length + " things need someone today" : "Nothing waiting"}
+      actions={edit ? <Remove what="Travel desk" on={remove} /> : undefined}
     >
-      {visits.map((x) => {
-        const [day, ...time] = x.when.split(" ");
-        const [what, ...where] = x.title.split(" · ");
-        return (
-          <div key={x.title} className="hm-visit">
-            <span className="hm-when">
-              <small>{day}</small>
-              <b>{time.join(" ")}</b>
-            </span>
-            <span className="hm-visit-what">
-              <b>{what}</b>
-              {where.length > 0 && <small>{where.join(" · ")}</small>}
-            </span>
-            <i className="hm-visit-dot" style={{ "--c": x.dot } as CSSProperties} aria-label={x.dot === "var(--warn)" ? "Needs an installer" : "Booked"} />
-          </div>
-        );
-      })}
+      {rows.map((x) => (
+        <div key={x.key} className="hm-visit">
+          <span className={cls("hm-when", x.tone && "is-" + x.tone)}>
+            <b>{x.n}</b>
+          </span>
+          <span className="hm-visit-what">
+            <b>{x.title}</b>
+            <small>{x.sub}</small>
+          </span>
+          <Btn size="sm" variant={x.tone === "bad" ? "primary" : "secondary"} onClick={x.go}>{x.act}</Btn>
+        </div>
+      ))}
     </Card>
   );
 }
@@ -282,11 +297,11 @@ export default function HomeWidgetRail({ v }: Props) {
     const p = w("brief", v.removeBrief);
     parts.push(<BriefWidget key="brief" v={v} index={p.i} leaving={p.leaving} onRemove={p.remove} />);
   }
+  if (show.visits) parts.push(<VisitsWidget key="visits" {...w("visits", v.removeVisits)} />);
   // The inbox slot is the agents widget now: what needs you arrives on the face of the agent that raised it.
   if (show.inbox) parts.push(<HomeBots key="inbox" {...w("inbox", v.removeInbox)} />);
   if (show.work) parts.push(<WorkWidget key="work" {...w("work", v.removeWork)} />);
   if (show.kpi) parts.push(<KpiWidget key="kpi" {...w("kpi", v.removeKpi)} />);
-  if (show.visits) parts.push(<VisitsWidget key="visits" {...w("visits", v.removeVisits)} />);
   if (show.activity) parts.push(<ActivityWidget key="activity" {...w("activity", v.removeActivity)} />);
 
   return (

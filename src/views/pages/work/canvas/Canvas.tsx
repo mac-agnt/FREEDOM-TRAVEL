@@ -29,10 +29,12 @@ const NAVS: [View, string, IcoName][] = [
   ["bin", "Bin", "bin"],
 ];
 const FILTERS: [Filter, string][] = [["all", "All"], ["page", "Pages"], ["sheet", "Sheets"], ["tracker", "Trackers"], ["file", "Files"]];
+// The first three colleagues in the Canvas seed, by first name: "Niamh, Conor and Orla".
+const FEW = Object.keys(PEOPLE).filter((k) => k !== "me" && PEOPLE[k].initials).slice(0, 3).map((k) => PEOPLE[k].name.split(" ")[0]);
 const ACCESS_OPTS: [Access, string, string][] = [
   ["me", "Only me", "Nobody else can open it"],
-  ["people", "Specific people", "Aoife, Tom and Niamh"],
-  ["company", "Company", "Everyone at Kilbride Group"],
+  ["people", "Specific people", FEW.length > 1 ? FEW.slice(0, -1).join(", ") + " and " + FEW[FEW.length - 1] : FEW.join("")],
+  ["company", "Company", "Everyone at Freedom Travel"],
   ["public", "Anyone with the link", "No sign-in needed to view"],
 ];
 

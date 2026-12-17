@@ -32,8 +32,9 @@ function useTween(target: number, ms = 600) {
 const eur = (n: number) => "€" + Math.round(n).toLocaleString("en-IE");
 const eurK = (n: number) => "€" + (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
 
-/* Finance: where the month's cash went, a chase simulator that projects what
-   comes back if you chase who, and margin against where it should sit. */
+/* Finance and margin: where the month's cash went, a reminder simulator that
+   projects which late balances come back if you remind whom, and gross margin
+   against the 18% target. */
 export default function Finance({ a, color, series }: AreaProps) {
   const fmt = M.fmtFor(a.chartUnit);
   const collected = M.parseNum(a.metrics[0]?.[1] || "0");
@@ -42,11 +43,11 @@ export default function Finance({ a, color, series }: AreaProps) {
 
   const steps: Step[] = [
     { label: "Opening", value: collected * 0.5, total: true },
-    { label: "Collected", value: collected },
-    { label: "Suppliers", value: -collected * 0.485 },
-    { label: "Wages", value: -collected * 0.261 },
-    { label: "Overheads", value: -collected * 0.086 },
-    { label: "VAT", value: -collected * 0.061 },
+    { label: "Travellers", value: collected },
+    { label: "Suppliers", value: -collected * 0.8 },
+    { label: "Wages", value: -collected * 0.09 },
+    { label: "Overheads", value: -collected * 0.05 },
+    { label: "Card fees", value: -collected * 0.012 },
   ];
   const closing = steps.reduce((t, s) => (s.total ? s.value : t + s.value), 0);
   steps.push({ label: "Closing", value: closing, total: true });
@@ -75,7 +76,7 @@ export default function Finance({ a, color, series }: AreaProps) {
           <Waterfall steps={steps} fmt={eurK} color={color} />
         </Card>
 
-        <Card title="Chase simulator" meta="Pick who to chase. Pulse projects what comes back." style={{ "--i": 1 } as CSSProperties}>
+        <Card title="Balance reminders" meta="Pick who to remind. Pulse projects what comes back." style={{ "--i": 1 } as CSSProperties}>
           <div className="ma-age" aria-label={a.splitTitle}>
             {a.split.map((s, i) => (
               <i key={s[0]} style={{ flex: ages[i] / ageTot, background: AGE_TONES[i] || "var(--neutral)" }} title={`${s[0]}: ${s[1]}`} />
@@ -92,10 +93,10 @@ export default function Finance({ a, color, series }: AreaProps) {
           <div className="ma-chase">
             {debtors.map((d) => (
               <label key={d.name} className={chase[d.name] ? "is-on" : undefined}>
-                <Check checked={!!chase[d.name]} onChange={(on) => setChase((c) => ({ ...c, [d.name]: on }))} label={"Chase " + d.name} />
+                <Check checked={!!chase[d.name]} onChange={(on) => setChase((c) => ({ ...c, [d.name]: on }))} label={"Remind " + d.name} />
                 <span className="ma-chase-who">
                   <b>{d.name}</b>
-                  <small>{d.age} days old</small>
+                  <small>{d.age} days late</small>
                 </span>
                 <span className="ma-num">{eur(d.bal)}</span>
               </label>
@@ -110,7 +111,7 @@ export default function Finance({ a, color, series }: AreaProps) {
             <div>
               <span>Back in {days} days</span>
               <b>{eur(shown)}</b>
-              <small>+{eur(projected - baseline)} from chasing</small>
+              <small>+{eur(projected - baseline)} from reminding</small>
             </div>
             <Btn variant="primary" size="sm" disabled={!picked} onClick={() => setSent(picked)}>
               Draft {picked || ""} reminder{picked === 1 ? "" : "s"}
@@ -128,11 +129,11 @@ export default function Finance({ a, color, series }: AreaProps) {
         <Card title={a.chartTitle} meta="Against the same months last year" style={{ "--i": 2 } as CSSProperties}>
           <TrendChart labels={series.labels} cur={series.cur} prev={series.prev} color={color} fmt={fmt} curLabel="This year" prevLabel="Last year" height={200} />
         </Card>
-        <Card title="Gross margin" meta="Against a 35% target" style={{ "--i": 3 } as CSSProperties} actions={<Chip tone={/^[−-]/.test(a.metrics[2]?.[2] || "") ? "bad" : "ok"}>{a.metrics[2]?.[2]}</Chip>}>
-          <TickGauge value={margin / 35} color={color}>
+        <Card title="Gross margin" meta="Against an 18% target" style={{ "--i": 3 } as CSSProperties} actions={<Chip tone={/^[−-]/.test(a.metrics[2]?.[2] || "") ? "bad" : "ok"}>{a.metrics[2]?.[2]}</Chip>}>
+          <TickGauge value={margin / 18} color={color}>
             <b>{a.metrics[2]?.[1]}</b>
             <span>gross margin</span>
-            <em>{Math.round((100 * margin) / 35)}% of target</em>
+            <em>{Math.round((100 * margin) / 18)}% of target</em>
           </TickGauge>
           <div className="ma-foot is-2">
             {[a.metrics[1], a.metrics[3]].filter(Boolean).map((m) => (

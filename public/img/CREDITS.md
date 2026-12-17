@@ -1,0 +1,42 @@
+# Photo sources
+
+Demo photography downloaded from Wikimedia Commons (via the Wikipedia article's lead image or Commons directly). Licences vary by file (mostly CC BY-SA or public domain); check each file page before any use beyond this demo and add attribution where required.
+
+- cruise-cabin.jpg: https://commons.wikimedia.org/wiki/File:Antarctic_peninsula_view_from_a_cruise_ship_cabin_balcony.jpg
+- hotel-room.jpg: https://commons.wikimedia.org/wiki/File:Restaurant_room_of_Amantaka_luxury_Resort_&_Hotel_in_Luang_Prabang_Laos.jpg
+- hotel-lobby.jpg: https://commons.wikimedia.org/wiki/File:Lobby_lounge_of_Amantaka_Suite_Amantaka_luxury_Resort_&_Hotel_Luang_Prabang_Laos.jpg
+- alberobello.jpg: https://commons.wikimedia.org/wiki/File:Street_with_trulli_Alberobello.jpg
+- genoa.jpg: https://commons.wikimedia.org/wiki/File:Ships_in_Genoa_Harbour_01.jpg
+- lakecomo.jpg: https://commons.wikimedia.org/wiki/File:Bellagio,_general_view,_Lake_Como,_Italy_LOC_4712018238.jpg
+- aeolian.jpg: lead image of https://en.wikipedia.org/wiki/Lipari
+- algarve.jpg: lead image of https://en.wikipedia.org/wiki/Benagil
+- amalfi.jpg: lead image of https://en.wikipedia.org/wiki/Positano
+- barcelona.jpg: lead image of https://en.wikipedia.org/wiki/Park_Güell
+- cappadocia.jpg: lead image of https://en.wikipedia.org/wiki/Cappadocia
+- civitavecchia.jpg: lead image of https://en.wikipedia.org/wiki/Civitavecchia
+- croatia-split.jpg: lead image of https://en.wikipedia.org/wiki/Split,_Croatia
+- cruise-ship.jpg: lead image of https://en.wikipedia.org/wiki/MSC_Seaview
+- dublin.jpg: lead image of https://en.wikipedia.org/wiki/Ha'penny_Bridge
+- dubrovnik.jpg: lead image of https://en.wikipedia.org/wiki/Dubrovnik
+- hotel-pool.jpg: lead image of https://en.wikipedia.org/wiki/Infinity_pool
+- iceland.jpg: lead image of https://en.wikipedia.org/wiki/Geirangerfjord
+- kenya.jpg: lead image of https://en.wikipedia.org/wiki/Maasai_Mara
+- ksamil.jpg: lead image of https://en.wikipedia.org/wiki/Ksamil
+- lisbon.jpg: lead image of https://en.wikipedia.org/wiki/Alfama
+- marseille.jpg: lead image of https://en.wikipedia.org/wiki/Old_Port_of_Marseille
+- naples.jpg: lead image of https://en.wikipedia.org/wiki/Naples
+- newyork.jpg: lead image of https://en.wikipedia.org/wiki/Manhattan
+- palermo.jpg: lead image of https://en.wikipedia.org/wiki/Palermo_Cathedral
+- puglia.jpg: lead image of https://en.wikipedia.org/wiki/Polignano_a_Mare
+- rome.jpg: lead image of https://en.wikipedia.org/wiki/Colosseum
+- santorini.jpg: lead image of https://en.wikipedia.org/wiki/Oia,_Greece
+- saranda.jpg: lead image of https://en.wikipedia.org/wiki/Sarandë
+- sicily.jpg: lead image of https://en.wikipedia.org/wiki/Taormina
+- tenerife.jpg: lead image of https://en.wikipedia.org/wiki/Los_Gigantes
+- thailand.jpg: lead image of https://en.wikipedia.org/wiki/Ha_Long_Bay
+- train.jpg: lead image of https://en.wikipedia.org/wiki/Frecciarossa_1000
+- valletta.jpg: lead image of https://en.wikipedia.org/wiki/Valletta
+- vienna.jpg: lead image of https://en.wikipedia.org/wiki/Schönbrunn_Palace
+- washington.jpg: lead image of https://en.wikipedia.org/wiki/United_States_Capitol
+- maldives.jpg: lead image of https://en.wikipedia.org/wiki/Kuramathi
+- trevi.jpg, palma.jpg, cruise-pool.jpg: Wikimedia Commons (earlier batch)

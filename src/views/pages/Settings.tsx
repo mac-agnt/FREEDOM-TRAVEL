@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import BrandLogo from "../../components/BrandLogo";
 import { markOf } from "../../components/brandMarks";
 import { createPortal } from "react-dom";
+import { A as travelActions } from "../../travel/store";
 import { Btn, Card, Chip, Menu, PageHead, SearchField, SectionHead, Stat, type Tone } from "../../components/ui";
 import { usePersist } from "../../components/usePersist";
 import { ADMIN_CARDS, ADMIN_CHOICES, NOTIFY } from "../../logic/data";
@@ -579,6 +580,8 @@ function Hero({ p, record, openPeople }: { p: any; record: Record_; openPeople: 
 
 /* ── the page ──────────────────────────────────────────────────────────── */
 
+const resetTravel = () => travelActions.reset();
+
 export default function Settings({ v }: Props) {
   const ad = v.admin || {};
   const p = ad.panel || {};
@@ -679,10 +682,36 @@ export default function Settings({ v }: Props) {
         title="Settings"
         sub={`How Pulse is set up for ${ad.company || "the business"}: people, permissions, systems and governance.`}
         actions={
-          <Btn icon={<Ico d={CLOCK} size={14} sw={1.8} />} onClick={openHistory}>
-            Change history
-            {log.length > 0 && <span className="ad-count">{log.length}</span>}
-          </Btn>
+          <>
+            <Menu
+              label="Demo data"
+              align="end"
+              trigger={(o, toggle) => (
+                <Btn variant="ghost" on={o} onClick={toggle}>
+                  Reset demo
+                </Btn>
+              )}
+              items={[
+                {
+                  label: "Reset every record to the starting demo",
+                  danger: true,
+                  onSelect: () => {
+                    resetTravel();
+                    try {
+                      sessionStorage.clear();
+                    } catch {
+                      /* private mode */
+                    }
+                    window.setTimeout(() => window.location.reload(), 400);
+                  },
+                },
+              ]}
+            />
+            <Btn icon={<Ico d={CLOCK} size={14} sw={1.8} />} onClick={openHistory}>
+              Change history
+              {log.length > 0 && <span className="ad-count">{log.length}</span>}
+            </Btn>
+          </>
         }
       >
         {urgent.length > 0 && (

@@ -67,6 +67,9 @@ import {
   buildGraph
 } from "./data";
 import { BRIEF } from "./briefData";
+import { TRAVEL_GROUPS, TRAVEL_ICONS, TRAVEL_PAGES, travelCounts, travelLabel, travelGroupOf } from "../travel/nav";
+import { get as travelState, registerRouter, subscribe as travelSubscribe } from "../travel/store";
+import { travelAnswer } from "../travel/ai";
 
 /* ── Locked layout ──────────────────────────────────────────────────────────
    These two rules hold for every client build, whatever data.js says:
@@ -98,7 +101,7 @@ const NAV = (() => {
 
 /* All state and behaviour for Pulse. renderVals() returns the flat object the views render from. */
 export default class PulseLogic extends DCLogic {
-  state = { w: typeof window === "undefined" ? 1440 : window.innerWidth, theme:"harbour", page:"Home", draft:"", query:"", thread:[], typed:0, paletteOpen:false, showNotifs:false, palScope:"All", palSel:0, palRecent:["Dunne & Sons Ltd","Credit Control"],
+  state = { w: typeof window === "undefined" ? 1440 : window.innerWidth, theme:"harbour", page:"Home", draft:"", query:"", thread:[], typed:0, paletteOpen:false, showNotifs:false, palScope:"All", palSel:0, palRecent:["Murphy household","Ledger"],
             done:{}, resolved:{}, approved:{}, inboxFilter:"All", approvalFilter:"Awaiting you", open:null, range:"30d",
             workDoc:null, workDocTab:"work",
             queue:"mine", recordTab:"Overview", record:"person", hovered:null, hoverLabel:"", hoverHint:"", hoverTop:0,
@@ -114,7 +117,7 @@ export default class PulseLogic extends DCLogic {
             newRecOpen:false, newRecName:"", newRecTemplate:"Field sheet", newRecCat:"All", addedRecords:[],
             opsFilter:"all", opsOff:{}, opsOpen:null, opsScope:"week", opsDay:26, opsOrder:null, opsDrag:null,
             opsBuilderOpen:false, opsBuilderMode:"workflow", builderText:"", builderGenerated:false,
-            railOpen:true, barOpen:true, chatRailPinned:false, widgetEdit:false, widgets:["brief","inbox","work","activity"],
+            railOpen:true, barOpen:true, chatRailPinned:false, widgetEdit:false, widgets:["brief","visits","inbox","work","activity"],
             kpiEdit:false, kpiKeys:["revenue","cash","overdue","margin"],
             aspect:"overview", filterMenuOpen:false, customFilter:"", extraFilters:[],
             workWidget:"queue", miniOpen:false, miniThread:[], miniDraft:"", miniTab:"chat", miniTone:"plain", miniWorkOpen:"tasks",
@@ -1123,7 +1126,7 @@ export default class PulseLogic extends DCLogic {
     return "You are " + (s.agentSpec.name || "this agent") + " inside Pulse.\n"
       + "Voice: " + s.agentSpec.personality.toLowerCase() + ". " + s.agentSpec.answer.toLowerCase() + ".\n"
       + "You read the whole ontology through registered tools only, filtered by the grants of whoever is asking.\n"
-      + "This client says merchant, not organisation, and job, not task. Money is in euro.\n"
+      + "This client says traveller, not person, and booking, not order. Money is in euro.\n"
       + "Never act on anything with an effect. Propose it and wait for a yes.";
   }
   sendTune(){
@@ -1133,7 +1136,7 @@ export default class PulseLogic extends DCLogic {
       tuneDraft:"",
       tuneThread: (prev.tuneThread || []).concat([
         {role:"you", text},
-        {role:"agent", text:"Done — I pinned that to my prompt. It takes effect on the next run."}
+        {role:"agent", text:"Done. I pinned that to my prompt. It takes effect on the next run."}
       ]),
       sysPrompt: this.systemPrompt(prev) + "\n" + text
     }));
@@ -1160,6 +1163,9 @@ export default class PulseLogic extends DCLogic {
   }
 
   componentDidMount(){
+    // The travel workspace routes through the same go() as the rail, and its counts follow the store.
+    registerRouter((p) => this.go(p));
+    this._travelOff = travelSubscribe(() => this.forceUpdate());
     this.seedActivity();
     if (this.state.page === "Dashboard") this.startKpiCount();
     this._actTimer = setInterval(() => { if (this.state.page === "Activity") this.tickActivity(); }, 700);
@@ -1212,10 +1218,10 @@ export default class PulseLogic extends DCLogic {
     };
     window.addEventListener("paste", this._paste);
   }
-  componentWillUnmount(){ window.removeEventListener("paste", this._paste); window.removeEventListener("resize", this._resize); window.removeEventListener("keydown", this._key); clearInterval(this._t); clearInterval(this._clockTimer); cancelAnimationFrame(this._raf); clearInterval(this._fallback); clearInterval(this._actTimer); clearInterval(this._kpiTimer); }
+  componentWillUnmount(){ if (this._travelOff) this._travelOff(); window.removeEventListener("paste", this._paste); window.removeEventListener("resize", this._resize); window.removeEventListener("keydown", this._key); clearInterval(this._t); clearInterval(this._clockTimer); cancelAnimationFrame(this._raf); clearInterval(this._fallback); clearInterval(this._actTimer); clearInterval(this._kpiTimer); }
 
   ask(q){
-    const a = pickAnswer(q);
+    const a = travelAnswer(q) || pickAnswer(q);
     const words = a.text.split(" ").length;
     const thread = this.state.thread.concat([
       {role:"user", text:q},
@@ -1237,7 +1243,7 @@ export default class PulseLogic extends DCLogic {
   go(page, extra){
     const st = this.state;
     const route = (p, tab) => p === "Agents" && tab === "approvals" ? "Approvals" : p;
-    const order = NAV.flat.map(n => n.page).concat(["Settings"]);
+    const order = NAV.flat.map(n => n.page).concat(TRAVEL_PAGES, ["Settings"]);
     const from = order.indexOf(route(st.page, st.agentsTab)), to = order.indexOf(page);
     if (from > -1 && to > -1 && from !== to) this.setState(p => ({navDir: to > from ? 1 : -1, navSeq:(p.navSeq || 0) + 1}));
     const tab = page === "Approvals" ? {agentsTab:"approvals"} : page === "Agents" ? {agentsTab:"agents"} : {};
@@ -1638,14 +1644,14 @@ export default class PulseLogic extends DCLogic {
 
     const BUILDER_COPY = {
       workflow: {title:"Create a workflow", hint:"PLAIN ENGLISH FIRST",
-        placeholder:"Every Friday, review all open deals. Flag anything inactive for 10 days and prepare a summary for management.",
-        examples:["Chase quotes nobody replied to","Warn me before a certificate lapses"], save:"Create workflow"},
+        placeholder:"Every Friday, review all open quotes. Flag anything with no reply for 10 days and prepare a summary for Ciara.",
+        examples:["Chase quotes nobody replied to","Warn me before a balance falls due"], save:"Create workflow"},
       schedule: {title:"Schedule a task", hint:"RECURRING WORK",
-        placeholder:"Every Thursday at 9am, check stock against this week's jobs and raise the order lines.",
-        examples:["Monthly VAT return reminder","Weekly van checks"], save:"Schedule it"},
+        placeholder:"Every Thursday at 9am, check final documents for next week's departures and list anything missing.",
+        examples:["Monthly VAT return reminder","Weekly travel pack checks"], save:"Schedule it"},
       teach: {title:"Teach an agent", hint:"A NEW ROUTINE FOR AN AGENT",
-        placeholder:"When an invoice goes past 60 days, tell me what changed about how that customer pays before you draft anything.",
-        examples:["Watch payment behaviour","Summarise the week for management"], save:"Teach it"}
+        placeholder:"When a balance goes past its due date, tell me how that customer has paid before you draft anything.",
+        examples:["Watch supplier deadlines","Summarise the week for Ciara"], save:"Teach it"}
     }[st.opsBuilderMode] || {title:"Create a workflow", hint:"PLAIN ENGLISH FIRST", placeholder:"Describe what should happen.", examples:[], save:"Create"};
 
     const builderModel = {
@@ -1653,7 +1659,7 @@ export default class PulseLogic extends DCLogic {
       placeholder:BUILDER_COPY.placeholder, saveLabel:BUILDER_COPY.save,
       text: st.builderText, generated: st.builderGenerated,
       generateLabel: st.builderGenerated ? "Rebuild from the description" : "Build it",
-      footer: st.builderGenerated ? "Steps with effects always wait for your yes" : "Describe the outcome — Pulse works out the steps",
+      footer: st.builderGenerated ? "Steps with effects always wait for your yes" : "Describe the outcome. Pulse works out the steps",
       examples: BUILDER_COPY.examples.map(e => ({label:e, use: () => this.setState({builderText:e, builderGenerated:false})})),
       setText: (e) => this.setState({builderText:e.target.value}),
       generate: () => this.setState({builderGenerated:true}),
@@ -1661,11 +1667,11 @@ export default class PulseLogic extends DCLogic {
       save: () => this.setState({opsBuilderOpen:false, opsFilter:"all"}),
       blocks: [
         ["TRIGGER", "Every Friday at 17:00", "From “every Friday” in your description", "var(--accent-line)", "var(--accent)"],
-        ["FIND", "All open deals with no activity for 10 days", "", "var(--border)", "var(--faint)"],
-        ["CONDITION", "Skip deals already marked won or lost", "", "var(--border)", "var(--faint)"],
-        ["ACTION", "Flag each one and write a management summary", "", "var(--border)", "var(--faint)"],
-        ["AGENT", "Sales Agent", "It already has the deal context", "var(--border)", "var(--faint)"],
-        ["APPROVAL", "None — nothing leaves Pulse", "Add one if you want it emailed out", "var(--warn-soft)", AMBER],
+        ["FIND", "All open quotes with no reply for 10 days", "", "var(--border)", "var(--faint)"],
+        ["CONDITION", "Skip quotes already booked or declined", "", "var(--border)", "var(--faint)"],
+        ["ACTION", "Flag each one and write a summary for Ciara", "", "var(--border)", "var(--faint)"],
+        ["AGENT", "Echo", "It already follows up unanswered quotes", "var(--border)", "var(--faint)"],
+        ["APPROVAL", "None, nothing leaves Pulse", "Add one if you want it emailed out", "var(--warn-soft)", AMBER],
         ["SAFEGUARD", "Tries again by itself, then tells Operations", "", "var(--border)", "var(--faint)"],
         ["NOTIFY", "Post to Home and the management group", "", "var(--border)", "var(--faint)"]
       ].map(b => ({label:b[0], value:b[1], note:b[2], border:b[3], labelColor:b[4], edit: () => {}}))
@@ -1716,13 +1722,13 @@ export default class PulseLogic extends DCLogic {
 
     const HERO = {
       contacts:{eyebrow:"CONTACTS · " + CONTACTS.length + " ON FILE", title:"Everyone you deal with",
-        blurb:"Staff and external in one place. Ask in your own words — it matches on name, role, organisation and tag.",
-        placeholder:"Try “buyers in Cork”, “installers”, “on stop”…", kind:"KEYWORD", scroll:"SCROLL FOR THE FULL LIST",
-        suggestions:["on stop","installer","Casey","supplier"]},
+        blurb:"Staff, travellers and suppliers in one place. Ask in your own words: it matches on name, role, organisation and tag.",
+        placeholder:"Try “cruise”, “suppliers”, “Murphy”…", kind:"KEYWORD", scroll:"SCROLL FOR THE FULL LIST",
+        suggestions:["supplier","customer","Murphy","consultant"]},
       files:{eyebrow:"FILES · " + FILE_TREE.filter(r => r.type === "file").length + " DOCUMENTS",
-        title:"Everything on record", blurb:"Contracts, certificates and invoices. Indexed pages are the ones Helios can read from.",
+        title:"Everything on record", blurb:"Proposals, vouchers and supplier invoices. Indexed pages are the ones Helios can read from.",
         placeholder:"Search inside every document…", kind:"FULL TEXT", scroll:"SCROLL FOR THE VIEWER",
-        suggestions:["credit","expiry","framework","invoice"]},
+        suggestions:["voucher","balance","cruise","invoice"]},
       ontology:{eyebrow:"ONTOLOGY", title:"Ontology", blurb:recSec.blurb,
         placeholder:"", kind:"", scroll:"", suggestions:[]}
     }[recSec.id] || {eyebrow:"RECORDS", title:recSec.label, blurb:"", placeholder:"", kind:"", scroll:"", suggestions:[]};
@@ -1977,7 +1983,7 @@ export default class PulseLogic extends DCLogic {
     };
 
     const adminModel = {
-      company: "Kilbride Group",
+      company: "Freedom Travel",
       urgent: [
         ["3", "employees awaiting access", AMBER, "var(--warn-soft)", "people"],
         ["74", "duplicate records", AMBER, "var(--warn-soft)", "health"],
@@ -2309,9 +2315,9 @@ export default class PulseLogic extends DCLogic {
             {k:"WHEN", v: new Date(openEvent.at).toLocaleTimeString("en-IE")},
             {k:"EVENT ID", v: openEvent.id.toUpperCase()}],
           hasDiff: openEvent.stream === "people" || openEvent.stream === "data",
-          diff: [{field:"Status", before:"active", after:"on stop"},
-            {field:"Credit limit", before:"€20,000", after:"€20,000"},
-            {field:"Billing email", before:"—", after:"accounts@dunneandsons.ie"}],
+          diff: [{field:"Status", before:"enquiry", after:"booked"},
+            {field:"Deposit", before:"€0", after:"€1,500"},
+            {field:"Billing email", before:"none", after:"michael.murphy@example.ie"}],
           related: [openEvent.rel, openEvent.actor, openEvent.src],
           audit: "Written to the event log · immutable · " + openEvent.id.toUpperCase(),
           canUndo: openEvent.stream === "people" && openEvent.status === "completed"};
@@ -2488,14 +2494,14 @@ export default class PulseLogic extends DCLogic {
       + (active ? "background:var(--pill-bg);color:var(--pill-ink);font-weight:500;box-shadow:0 2px 5px rgba(0,0,0,.34),0 6px 16px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5);" : "background:none;color:var(--dim)");
 
     const TASKS = [
-      {id:"t1", title:"Chase INV-10428 — Dunne & Sons", due:"09:30", who:"AN", queue:["mine","overdue"], subject:"Dunne & Sons Ltd", priority:"high", late:true},
-      {id:"t2", title:"Reassign Van 04 jobs off Ballincollig", due:"11:00", who:"MK", queue:["mine","overdue"], subject:"Ballincollig depot", priority:"high", late:true},
-      {id:"t3", title:"Approve purchase order PO-4471", due:"12:00", who:"MK", queue:["mine"], subject:"PO-4471", priority:"normal"},
-      {id:"t4", title:"Call Casey Builders about Thursday", due:"14:00", who:"TW", queue:["mine","team"], subject:"Casey Builders", priority:"normal"},
-      {id:"t5", title:"Sign off August counter stocktake", due:"16:30", who:"SB", queue:["team"], subject:"Head office", priority:"low"},
-      {id:"t6", title:"Assign installer to Thursday depot visit", due:"Tomorrow", who:"—", queue:["unassigned","upcoming"], subject:"site-visits.visit", priority:"high"},
-      {id:"t7", title:"VAT return — August", due:"Fri", who:"AN", queue:["team","upcoming"], subject:"Head office", priority:"normal"},
-      {id:"t8", title:"Ballincollig lease decision", due:"Thu", who:"MK", queue:["mine","upcoming"], subject:"Ballincollig depot", priority:"high"}
+      {id:"t1", title:"Call Brendan Tierney about the €3,860 balance", due:"09:30", who:"CM", queue:["mine","overdue"], subject:"Tierney household", priority:"high", late:true},
+      {id:"t2", title:"Correct the Gleeson transfer voucher", due:"11:00", who:"OQ", queue:["team","overdue"], subject:"Gleeson household", priority:"high", late:true},
+      {id:"t3", title:"Approve the Murphy quote margin", due:"12:00", who:"CM", queue:["mine"], subject:"Q-2291", priority:"normal"},
+      {id:"t4", title:"Call Margaret Hayes about Sicily", due:"14:00", who:"FM", queue:["team"], subject:"Hayes household", priority:"normal"},
+      {id:"t5", title:"Sign off the weekend duty rota", due:"16:30", who:"DW", queue:["team"], subject:"Freedom Travel", priority:"low"},
+      {id:"t6", title:"Assign a consultant to the Hogan honeymoon follow-up", due:"Tomorrow", who:"—", queue:["unassigned","upcoming"], subject:"Hogan household", priority:"high"},
+      {id:"t7", title:"VAT return, November", due:"Fri", who:"MK", queue:["team","upcoming"], subject:"Freedom Travel", priority:"normal"},
+      {id:"t8", title:"Decide on 12 more Sicily places for May", due:"Thu", who:"CM", queue:["mine","upcoming"], subject:"Solo Travel", priority:"high"}
     ];
     const decorateTask = (t) => {
       const done = !!st.done[t.id];
@@ -2529,78 +2535,80 @@ export default class PulseLogic extends DCLogic {
     const queueTasks = (st.queue === "all" ? TASKS : TASKS.filter(t => t.queue.includes(st.queue))).map(decorateTask);
 
     const APPROVALS = [
-      {id:"a1", title:"Purchase order PO-4471 — €14,280", subject:"Munster Plumbing Supplies · raised by Aoife Nolan", age:"18m", status:"awaiting you",
-       steps:[{who:"Aoife Nolan",state:"raised 08:54",dot:GREEN},{who:"Martin Kilbride",state:"pending",dot:AMBER}],
-       work:{kind:"table", label:"PURCHASE ORDER", viewLabel:"View order",
-         headline:"PO-4471 · Munster Plumbing Supplies", sub:"Delivery Thursday 18 Sep · terms 30 days",
-         cols:["Line","Qty","Unit","Total"], align:["left","right","right","right"],
-         rows:[["22mm copper tube — 3m","240","€38.40","€9,216.00"],
-               ["Compression elbow 22mm","400","€4.10","€1,640.00"],
-               ["Solder ring coupler 22mm","600","€2.85","€1,710.00"],
-               ["Flux paste 350g","60","€28.57","€1,714.00"]],
-         totals:[["Net","€14,280.00"],["VAT 23% (reverse charge)","€0.00"],["Payable","€14,280.00"]],
-         thinking:[["Checked stock levels","All four lines are below reorder point"],
-                   ["Matched pricing","Unit prices equal the June supplier agreement"],
-                   ["Checked commitments","Three lines are committed to Thursday's jobs"],
-                   ["Checked threshold","€4,280 over Martin's sign-off limit, so it routed here"]],
-         tools:[["records.read","read"],["invoices.read","read"],["approvals.route","write"]],
-         risk:"No alternative supplier quote on file. Last price change was 14 June."}},
-      {id:"a2", title:"Credit limit increase — Casey Builders", subject:"€10,000 → €18,000 · raised by Niamh Cronin", age:"Yesterday", status:"awaiting you",
-       steps:[{who:"Niamh Cronin",state:"raised 16:02",dot:GREEN},{who:"Aoife Nolan",state:"approved 16:40",dot:GREEN},{who:"Martin Kilbride",state:"pending",dot:AMBER}],
-       work:{kind:"diff", label:"RECORD CHANGE", viewLabel:"View change",
-         headline:"Casey Builders Ltd · account CB-0142", sub:"Three fields change on approval, one unchanged",
-         diff:[["Credit limit","€10,000","€18,000"],["Terms","30 days","45 days"],["Risk band","B","B"],["Reviewed","14 Mar 2026","Today"]],
-         thinking:[["Read payment history","24 invoices, 22 paid on time, average 27 days"],
-                   ["Checked exposure","Current balance €7,400 — 74% of the existing limit"],
-                   ["Checked open work","€21k of quoted work would be blocked by the current limit"],
-                   ["Checked policy","Increases above €15,000 need your decision"]],
-         tools:[["records.read","read"],["invoices.read","read"],["records.update","write"]],
-         risk:"One late payment in February, 19 days over. Cleared in full."}},
-      {id:"a4", title:"Proposal — Ballincollig retrofit €62,400", subject:"Drafted by Helios · raised by Niamh Cronin", age:"3h", status:"awaiting you",
-       steps:[{who:"Niamh Cronin",state:"raised 06:10",dot:GREEN},{who:"Martin Kilbride",state:"pending",dot:AMBER}],
+      {id:"a1", title:"Murphy quote margin, €7,200", subject:"Q-2291 · raised by Niamh Kelly", age:"18m", status:"awaiting you",
+       steps:[{who:"Niamh Kelly",state:"raised 08:54",dot:GREEN},{who:"Ciara Mooney",state:"pending",dot:AMBER}],
+       work:{kind:"table", label:"QUOTE", viewLabel:"View quote",
+         headline:"Q-2291 · Michael and Elaine Murphy", sub:"Italy and MSC cruise · 4 to 17 June 2027 · two adults",
+         cols:["Component","Supplier","Pax","Cost"], align:["left","left","right","right"],
+         rows:[["Flights, Dublin to Rome, Barcelona to Dublin","Aer Lingus","2","€640.00"],
+               ["Hotel Artemide, Rome, 3 nights","Hotelbeds","2","€690.00"],
+               ["Naples hotel, 2 nights","WebBeds","2","€380.00"],
+               ["MSC cruise, Naples to Barcelona, 5 nights","MSC Cruises","2","€2,980.00"],
+               ["Barcelona hotel, 3 nights","RateHawk","2","€840.00"],
+               ["Train, transfers and excursions","Trenitalia and others","2","€470.00"]],
+         totals:[["Supplier cost","€6,000.00"],["Gross profit, 16.67%","€1,200.00"],["Sell","€7,200.00"]],
+         thinking:[["Compared four suppliers","Hotel Artemide runs from €690 on Hotelbeds to €895 on Expedia TAAP"],
+                   ["Checked the budget","€7,200 is €300 under the Murphys' €7,500"],
+                   ["Set the payments","Deposit €1,500 now, balance €5,700"],
+                   ["Checked the margin","16.67% is under the 18% target, so it routed to Ciara"]],
+         tools:[["records.read","read"],["suppliers.compare","read"],["approvals.route","write"]],
+         risk:"MSC is holding the balcony cabin until Friday. Rates are quoted, not booked."}},
+      {id:"a2", title:"Solo Travel allocation, Sicily in May", subject:"12 more places · raised by Pádraig Healy", age:"Yesterday", status:"awaiting you",
+       steps:[{who:"Pádraig Healy",state:"raised 16:02",dot:GREEN},{who:"Róisín Gallagher",state:"approved 16:40",dot:GREEN},{who:"Ciara Mooney",state:"pending",dot:AMBER}],
+       work:{kind:"diff", label:"GROUP ALLOCATION", viewLabel:"View change",
+         headline:"Sicily and the Aeolian Islands · May 2027", sub:"Three fields change on approval, one unchanged",
+         diff:[["Places held","12","24"],["Places left","4","16"],["Deposits committed","€3,600","€7,200"],["Tour leader","Tomás Kinsella","Tomás Kinsella"]],
+         thinking:[["Read the enquiries","9 solo enquiries waiting, Margaret Hayes among them"],
+                   ["Checked the departure","8 of 12 places sold, 4 left"],
+                   ["Checked the leader","Tomás Kinsella can lead a group of 24"],
+                   ["Checked policy","Holds that commit deposits need your decision"]],
+         tools:[["records.read","read"],["bookings.read","read"],["records.update","write"]],
+         risk:"If the extra places are not sold by the release date, the €3,600 in deposits is lost."}},
+      {id:"a4", title:"Proposal, Brennan Albanian Riviera €2,640", subject:"Drafted by Compass · raised by Aisling Doyle", age:"3h", status:"awaiting you",
+       steps:[{who:"Aisling Doyle",state:"raised 08:10",dot:GREEN},{who:"Ciara Mooney",state:"pending",dot:AMBER}],
        work:{kind:"doc", label:"PROPOSAL · 4 PAGES", viewLabel:"Read proposal",
-         headline:"Heating retrofit — Ballincollig depot", sub:"Prepared for Casey Builders Ltd · valid 30 days",
-         doc:[["Scope","Replace the depot's two oil boilers with a cascaded air-source system, re-balance the existing circuit and fit weather compensation controls. Work is phased over two weekends so the yard keeps running."],
-              ["Approach","Week one strips the plant room and lands the new units on the existing plinth. Week two commissions the cascade and hands over with a 12-month monitoring window."],
-              ["Commercials","€62,400 fixed price, 30% on order, 40% on plant delivery, 30% on handover. Excludes making good to the render."],
-              ["Why us","We hold the maintenance contract on the Glanmire site and carry the same plant in stock, so lead time is three weeks rather than nine."]],
-         totals:[["Plant","€38,900.00"],["Labour","€18,100.00"],["Controls and commissioning","€5,400.00"],["Total","€62,400.00"]],
-         thinking:[["Pulled the site record","Two oil boilers, 2009, last serviced March"],
-                   ["Priced from live stock","Plant is in stock at the Cork branch"],
-                   ["Reused past wording","Lifted scope language from the Glanmire proposal you approved"],
-                   ["Left a gap","No allowance for asbestos survey — flagged below"]],
+         headline:"Albanian Riviera, September 2027", sub:"Prepared for Sarah Brennan · valid 14 days",
+         doc:[["The idea","A small boutique hotel on the water at Ksamil for 8 nights in September. The same feel as the Algarve hotel Sarah rated 5 of 5 in 2024, with quieter beaches."],
+              ["The trip","Flights from Dublin to Corfu, the short ferry to Sarandë and a private transfer to Ksamil. A day at Butrint and a boat day along the coast are included."],
+              ["Commercials","€2,640 for one traveller. €500 deposit to book, the balance 10 weeks before departure. Inside her usual €2,400 to €2,800."],
+              ["Why her","She has travelled with us every year since 2019, nearly always in September, and asked for somewhere like the Algarve again."]],
+         totals:[["Flights and ferry","€620.00"],["Hotel, 8 nights","€1,560.00"],["Transfers and excursions","€460.00"],["Total","€2,640.00"]],
+         thinking:[["Read her history","Travelling with us since 2019, nearly always in September"],
+                   ["Matched her taste","Boutique and beachfront, like the Algarve hotel in 2024"],
+                   ["Kept to her spend","€2,640 sits inside her usual €2,400 to €2,800"],
+                   ["Left a gap","Travel insurance is not included, flagged below"]],
          tools:[["records.read","read"],["files.read","read"],["email.send","external"]],
-         risk:"No asbestos survey allowance. If the plant room needs one, add roughly €1,200."}},
-      {id:"a5", title:"Payment run — 14 suppliers €48,920", subject:"Scheduled by Cash Watch · Friday 19 Sep", age:"1h", status:"awaiting you",
-       steps:[{who:"Cash Watch",state:"proposed 09:40",dot:GREEN},{who:"Martin Kilbride",state:"pending",dot:AMBER}],
+         risk:"Albania is new for Freedom Travel, so first proposals come to you. Travel insurance is not included."}},
+      {id:"a5", title:"Supplier payment run, €48,920", subject:"MSC Cruises and 13 others · raised by Méabh Kavanagh", age:"1h", status:"awaiting you",
+       steps:[{who:"Méabh Kavanagh",state:"raised 09:40",dot:GREEN},{who:"Ciara Mooney",state:"pending",dot:AMBER}],
        work:{kind:"table", label:"PAYMENT RUN", viewLabel:"View run",
-         headline:"Run PR-0238 · 14 payments", sub:"Leaves the AIB current account on Friday 19 Sep",
+         headline:"Run PR-0238 · 14 payments", sub:"Leaves the AIB current account on Friday",
          cols:["Supplier","Due","Invoices","Amount"], align:["left","left","right","right"],
-         rows:[["Munster Plumbing Supplies","19 Sep","3","€18,240.00"],
-               ["Tyrrell Insulation","19 Sep","1","€9,110.00"],
-               ["Kelleher Haulage","20 Sep","4","€7,480.00"],
-               ["Cork Electrical Wholesale","19 Sep","2","€6,300.00"],
-               ["10 others","19–24 Sep","11","€7,790.00"]],
+         rows:[["MSC Cruises","Fri","3","€18,240.00"],
+               ["Hotelbeds","Fri","6","€9,110.00"],
+               ["Aer Lingus","Mon","4","€7,480.00"],
+               ["WebBeds","Fri","2","€6,300.00"],
+               ["10 others","Fri to Wed","11","€7,790.00"]],
          totals:[["Run total","€48,920.00"],["Account balance after","€61,380.00"],["Held back","€2,410.00"]],
-         thinking:[["Read the ledger","31 invoices due inside seven days"],
-                   ["Held two back","Tyrrell credit note unresolved, Dineen job in dispute"],
+         thinking:[["Read the ledger","31 supplier invoices due inside seven days"],
+                   ["Held two back","A Hotelbeds credit note is open and one invoice is in query"],
                    ["Checked the balance","Run leaves €61,380, above your €50k floor"],
-                   ["Checked mandates","All 14 have current SEPA mandates on file"]],
+                   ["Checked against Vertical","Every payment matches a confirmed booking"]],
          tools:[["invoices.read","read"],["payments.read","read"],["bank.payment.create","external"]],
-         risk:"Two invoices held back total €2,410. They will age past 60 days if not paid next run."}},
-      {id:"a3", title:"Write-off — INV-10233 €412", subject:"Glanmire Mechanical · raised by Aoife Nolan", age:"2 days", status:"approved",
-       steps:[{who:"Aoife Nolan",state:"raised",dot:GREEN},{who:"Martin Kilbride",state:"approved",dot:GREEN}],
-       work:{kind:"diff", label:"WRITE-OFF", viewLabel:"View write-off",
-         headline:"INV-10233 · Glanmire Mechanical", sub:"Two fields change on approval",
-         diff:[["Status","Past due 94 days","Written off"],["Balance","€412.00","€0.00"]],
-         thinking:[["Checked the age","94 days past due, three chases sent"],
-                   ["Checked the account","Company dissolved 12 August"],
-                   ["Checked the amount","Below your €500 write-off threshold"]],
-         tools:[["invoices.read","read"],["invoices.update","write"]],
-         risk:"None. The counterparty no longer exists."}}
+         risk:"Two invoices held back total €2,410. Méabh will clear them in the next run."}},
+      {id:"a3", title:"Refund, Hennessy excursion €412", subject:"Palma booking · raised by Clodagh Ryan", age:"2 days", status:"approved",
+       steps:[{who:"Clodagh Ryan",state:"raised",dot:GREEN},{who:"Ciara Mooney",state:"approved",dot:GREEN}],
+       work:{kind:"diff", label:"REFUND", viewLabel:"View refund",
+         headline:"BK-40322 · Hennessy, Palma", sub:"Two fields change on approval",
+         diff:[["Boat trip","Booked","Cancelled"],["Refund due","€0.00","€412.00"]],
+         thinking:[["Checked the reason","The supplier cancelled the boat trip for weather"],
+                   ["Checked the supplier","The supplier has credited us €412 in full"],
+                   ["Checked the amount","Within your €500 refund limit"]],
+         tools:[["bookings.read","read"],["payments.refund","write"]],
+         risk:"None. The supplier has already refunded us."}}
     ];
     const bucketOf = (a) => a.status === "approved" ? "Decided"
-      : a.steps.some(s => s.state === "pending" && s.who === "Martin Kilbride") ? "Awaiting you" : "Awaiting others";
+      : a.steps.some(s => s.state === "pending" && s.who === "Ciara Mooney") ? "Awaiting you" : "Awaiting others";
     const APPROVAL_COUNTS = {"Awaiting you":0, "Awaiting others":0, "Decided":0};
     APPROVALS.filter(a => !st.approved[a.id]).forEach(a => { APPROVAL_COUNTS[bucketOf(a)] += 1; });
     const approvalView = st.workViews.approvals || "Awaiting you";
@@ -2764,19 +2772,18 @@ export default class PulseLogic extends DCLogic {
          cardBg:"var(--surface)", cardBorder:"var(--track)", ink:INK, bars:bars([.4,.5,.44,.6,.5,.55,.48,.6,.5,.45], AMBER)}
        ],
        breakdown:[
-        {key:"Head office", value:money(214600), pct:"72%", color:LIME},
-        {key:"Ballincollig depot", value:money(156800), pct:"53%", color:"var(--track)"},
-        {key:"Mallow yard", value:money(41400), pct:"18%", color:"var(--track)"}
+        {key:"Freedom Travel", value:money(318400), pct:"77%", color:LIME},
+        {key:"Solo Travel", value:money(94400), pct:"23%", color:"var(--track)"}
        ]},
-      {title:"site-visits", description:"Contributed by an installed module.", hasBreakdown:false,
+      {title:"departures", description:"Contributed by an installed module.", hasBreakdown:false,
        metrics:[
-        {label:"Visits completed", value:String(Math.round(38*scale)), change:"+11%", changeColor:delta("up"), hint:"vs previous "+rangeLabel,
+        {label:"Travellers departed", value:String(Math.round(38*scale)), change:"+11%", changeColor:delta("up"), hint:"vs previous "+rangeLabel,
          cardBg:"var(--surface)", cardBorder:"var(--track)", ink:INK, bars:bars([.4,.5,.6,.5,.66,.6,.72,.66,.8,.9], LIME)},
-        {label:"Unassigned", value:"1", change:"—", changeColor:delta("flat"), hint:"Thursday 09:00",
+        {label:"Packs held", value:"1", change:"0", changeColor:delta("flat"), hint:"Gleeson, departs in 4 days",
          cardBg:"var(--surface)", cardBorder:"var(--warn-soft)", ink:INK, bars:bars([.2,.3,.2,.4,.3,.25,.2,.3,.25,.4], AMBER)},
-        {label:"Average duration", value:"1h 48m", change:"−6m", changeColor:delta("up"), hint:"across completed visits",
+        {label:"Pack check time", value:"14m", change:"−6m", changeColor:delta("up"), hint:"per travel pack, by Verity",
          cardBg:"var(--surface)", cardBorder:"var(--track)", ink:INK, bars:bars([.6,.55,.6,.5,.55,.48,.5,.46,.44,.4], LIME)},
-        {label:"Cancelled", value:String(Math.round(3*scale)), change:"+1", changeColor:delta("flat"), hint:"client-side",
+        {label:"Cancelled", value:String(Math.round(3*scale)), change:"+1", changeColor:delta("flat"), hint:"customer-side",
          cardBg:"var(--surface)", cardBorder:"var(--track)", ink:INK, bars:bars([.2,.24,.2,.3,.26,.34,.3,.4,.36,.5], AMBER)}
        ], breakdown:[]}
     ];
@@ -2784,20 +2791,20 @@ export default class PulseLogic extends DCLogic {
     const runBar = (state) => ({ok:"var(--accent)", partial:"var(--warn)", failed:"var(--bad)", idle:"var(--track)"})[state];
     const runs = (pattern) => pattern.map(p => ({bg:runBar(p), label:p}));
     const automations = [
-      {name:"Overdue invoice reminder", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
+      {name:"Balance reminders", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
        trigger:"schedule · daily 08:00", actions:[{label:"notify.email", border:"var(--track)", color:BODY},{label:"tasks.create", border:"var(--track)", color:BODY}],
        lastRun:"Today 08:00", result:"ok", resultColor:GREEN, hasRuns:true, runSummary:"14 ok",
        runs:runs(["ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok"])},
-      {name:"Approval routing over €10k", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
+      {name:"Margin approval under 18%", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
        trigger:"event · core.approval.created", actions:[{label:"approvals.route", border:"var(--track)", color:BODY},{label:"notify.inbox", border:"var(--track)", color:BODY}],
        lastRun:"Today 08:54", result:"ok", resultColor:GREEN, hasRuns:true, runSummary:"14 ok",
        runs:runs(["ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok"])},
-      {name:"Unassigned visit escalation", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
-       trigger:"event · site-visits.visit.created", actions:[{label:"notify.inbox", border:"var(--track)", color:BODY}],
+      {name:"Held travel pack escalation", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
+       trigger:"event · departures.pack.held", actions:[{label:"notify.inbox", border:"var(--track)", color:BODY}],
        lastRun:"Today 07:00", result:"ok", resultColor:GREEN, hasRuns:true, runSummary:"11 ok",
        runs:runs(["idle","idle","ok","ok","ok","ok","ok","ok","idle","ok","ok","ok","ok","ok"])},
-      {name:"Xero invoice sync", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
-       trigger:"schedule · hourly", actions:[{label:"xero.post", border:"var(--track)", color:BODY}],
+      {name:"Vertical booking sync", state:"live", stateBg:"var(--ok-soft)", stateColor:GREEN,
+       trigger:"schedule · hourly", actions:[{label:"vertical.post", border:"var(--track)", color:BODY}],
        lastRun:"Today 06:56", result:"148 posted", resultColor:GREEN, hasRuns:true, runSummary:"14 ok",
        runs:runs(["ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok","ok"])}
     ];
@@ -2811,7 +2818,7 @@ export default class PulseLogic extends DCLogic {
     /* Runs that did not finish clean. The demo has none: every routine is healthy. */
     const failures = [];
     const calls = [
-      {tool:"xero.invoices.post", status:"ok", ms:"1,204 ms", at:"02:14", tagBg:"var(--ok-soft)", tagColor:GREEN},
+      {tool:"vertical.bookings.post", status:"ok", ms:"1,204 ms", at:"02:14", tagBg:"var(--ok-soft)", tagColor:GREEN},
       {tool:"whatsapp.messages.send", status:"ok", ms:"412 ms", at:"07:02", tagBg:"var(--ok-soft)", tagColor:GREEN},
       {tool:"resend.email.send", status:"ok", ms:"286 ms", at:"08:00", tagBg:"var(--ok-soft)", tagColor:GREEN},
       {tool:"resend.email.send", status:"ok", ms:"94 ms", at:"08:00", tagBg:"var(--ok-soft)", tagColor:GREEN},
@@ -2823,17 +2830,17 @@ export default class PulseLogic extends DCLogic {
        stateBg:"var(--track)", stateColor:BODY,
        description:"People, organisations, locations, teams and the relationships between them — registered through the same contract a module uses.",
        contributions:[{n:"31",k:"routes"},{n:"10",k:"nav items"},{n:"21",k:"events"},{n:"7",k:"predicates"},{n:"64",k:"permissions"}]},
-      {label:"Site visits", id:"site-visits", version:"1.0.0", state:"installed", bg:"var(--accent-faint)", border:"var(--accent-line)",
+      {label:"Departures", id:"departures", version:"1.0.0", state:"installed", bg:"var(--accent-faint)", border:"var(--accent-line)",
        stateBg:"var(--accent-soft)", stateColor:LIME,
-       description:"The fixture that proves the architecture holds: an entity with a real table, a predicate, two Helios tools, a metric, an event, a trigger, a page and a nav item. Not one line of core changes to install it.",
+       description:"Travel packs, document checks and departure days: an entity with a real table, a predicate, two Helios tools, a metric, an event, a trigger, a page and a nav item. Not one line of core changes to install it.",
        contributions:[{n:"1",k:"entity"},{n:"2",k:"helios tools"},{n:"4",k:"metrics"},{n:"1",k:"predicate"},{n:"1",k:"trigger"}]},
       {label:"UI showcase", id:"ui-showcase", version:"0.1.0", state:"installed", bg:"var(--surface)", border:"var(--track)",
        stateBg:"var(--accent-soft)", stateColor:LIME,
        description:"Component sheet, directory and record fixtures used to review the primitives before they reach a client build.",
        contributions:[{n:"3",k:"pages"},{n:"1",k:"widget"},{n:"0",k:"tables"}]},
-      {label:"Wholesale", id:"wholesale", version:"—", state:"available", bg:"var(--surface-faint)", border:"var(--track)",
+      {label:"Cruise content", id:"cruise-content", version:"0.1.0", state:"available", bg:"var(--surface-faint)", border:"var(--track)",
        stateBg:"var(--track)", stateColor:FAINT,
-       description:"Orders, price lists, stock and purchase orders. One line in this client's config would add its pages, permissions, events and Helios tools.",
+       description:"Cruise itineraries, ships and cabin grades from a proposed Widgety connection. One line in this client's config would add its pages, permissions, events and Helios tools.",
        contributions:[{n:"6",k:"entities"},{n:"9",k:"helios tools"},{n:"12",k:"events"}]}
     ];
 
@@ -2975,8 +2982,8 @@ export default class PulseLogic extends DCLogic {
       ],
       Agents: [
         {title:"Approvals awaiting you", meta:"Agents · approvals", icon:ICONS.approvals, go: jump("Agents", {agentsTab:"approvals"})},
-        {title:"Month-end close", meta:"Group of three agents", icon:ICONS.agents, go: jump("Agents", {agentId:"monthend", agentsTab:"agents"})},
-        {title:"Credit Control", meta:"Watches payment behaviour", icon:ICONS.agents, go: jump("Agents", {agentId:"credit", agentsTab:"agents"})},
+        {title:"Month-end close", meta:"Group of three agents", icon:ICONS.agents, go: jump("Agents", {agentId:"close", agentsTab:"agents"})},
+        {title:"Ledger", meta:"Deposits, balances and supplier deadlines", icon:ICONS.agents, go: jump("Agents", {agentId:"credit", agentsTab:"agents"})},
         {title:"Build an agent", meta:"Start from a blank brief", icon:ICONS.modules, go: () => this.setState({paletteOpen:false, query:"", page:"Agents", builderOpen:true, builderMode:"new"})},
         {title:"Tools and grants", meta:"What agents may do", icon:ICONS.navAdmin, go: jump("Settings")}
       ],
@@ -3002,10 +3009,10 @@ export default class PulseLogic extends DCLogic {
     const FREQ = [
       {title:"Action inbox", count:"31×", icon:ICONS.inbox, go: jump("Home")},
       {title:"Approvals", count:"24×", icon:ICONS.approvals, go: jump("Agents", {agentsTab:"approvals"})},
-      {title:"Overdue invoices", count:"18×", icon:ICONS.insights, go: jump("Dashboard", {aspect:"cash"})},
-      {title:"Dunne & Sons Ltd", count:"12×", icon:ICONS.orgs, go: jump("Records", {recSection:"contacts", record:"org"})},
-      {title:"Month-end close", count:"9×", icon:ICONS.agents, go: jump("Agents", {agentId:"monthend"})},
-      {title:"Site visits", count:"7×", icon:ICONS.visits, go: jump("Work", {workSection:"schedules"})}
+      {title:"Overdue balances", count:"18×", icon:ICONS.insights, go: jump("Dashboard", {aspect:"cash"})},
+      {title:"Murphy household", count:"12×", icon:ICONS.orgs, go: jump("Records", {recSection:"contacts", record:"org"})},
+      {title:"Month-end close", count:"9×", icon:ICONS.agents, go: jump("Agents", {agentId:"close"})},
+      {title:"Calendar", count:"7×", icon:ICONS.visits, go: jump("Work", {workSection:"schedules"})}
     ];
     const JUMPS = [
       {title:"Home", icon:ICONS.navHome, go: jump("Home")},
@@ -3102,15 +3109,21 @@ export default class PulseLogic extends DCLogic {
       .concat(ASPECT_DEFS.map(a => boardItem(a.id, a.label, a.color)))
       .concat(st.extraFilters.map(name => boardItem(name, name, "var(--accent)")));
     const workItems = NAV.work.map(railItem);
+    // Freedom Travel's own groups join after the locked Pulse groups.
+    const tCounts = travelCounts(travelState());
+    const travelGroups = TRAVEL_GROUPS.map(g => ({key:g.key, title:g.title, add:null,
+      items: g.items.map(n => ({key:n.page, label:n.label, d: TRAVEL_ICONS[n.icon], count: tCounts[n.page] || "", live:false,
+        active: page === n.page, within:false, children:null, add:null, go: () => this.go(n.page)}))}));
+    const travelItems = travelGroups.flatMap(g => g.items);
     const side = {
       top: NAV.top.map(railItem), section: NAV.section,
       groups: [
         {key:"dashboards", title: NAV.section, items: boards,
           add: {label:"Add dashboard", go: () => this.go("Dashboard", {filterMenuOpen:true})}},
         {key:"workspace", title: NAV.workTitle, items: workItems, add:null}
-      ],
+      ].concat(travelGroups),
       // Every grouped row in rail order; views that look a page up by key read this.
-      dash: boards.concat(workItems),
+      dash: boards.concat(workItems, travelItems),
       // Changes whenever the highlight must move, so SideNav re-measures.
       activeKey: routeKey + ":" + (page === "Records" ? st.recSection : page === "Work" ? st.workSection : page === "Agents" ? st.agentsTab : page === "Dashboard" ? st.aspect : ""),
       hover: (key, label, e) => this.hover(key, label, "", e),
@@ -3125,12 +3138,18 @@ export default class PulseLogic extends DCLogic {
       : page === "Work" ? [NAV.workTitle, navLabel("Work"), workSec.label]
       : page === "Activity" ? [NAV.workTitle, navLabel("Activity")]
       : page === "Settings" ? ["Workspace", "Settings"]
+      : TRAVEL_PAGES.includes(page) ? [travelGroupOf(page), travelLabel(page)]
       : null;
 
-    const DIRS_ORDER = ["People","Organisations","Teams","Locations","Site visits"];
+    const DIRS_ORDER = ["People","Organisations","Teams","Locations"];
     const ADMIN_ORDER = ["Automations","System health","Installed modules"];
     let contextNav, contextHint, searchHint;
-    if (page === "Settings"){
+    if (TRAVEL_PAGES.includes(page)){
+      // Travel pages carry their own tabs in their page heads.
+      contextNav = [];
+      contextHint = "";
+      searchHint = "Search travellers, quotes and bookings";
+    } else if (page === "Settings"){
       // "All" keeps one option lit, so the control always reads as a slider.
       contextNav = [seg("All", !st.adminGroup, () => this.setState({adminGroup:null}), String(ADMIN_CARDS.length))].concat(ADMIN_GROUPS.map(grp => seg(
         grp[0].charAt(0) + grp[0].slice(1).toLowerCase(),
@@ -3267,16 +3286,16 @@ export default class PulseLogic extends DCLogic {
         return {label:d.label, value:d.value, delta:d.delta, deltaColor: d.dir === "up" ? GREEN : RED};
       }),
       visitWidget: [
-        {title:"Boiler service · Casey Builders", when:"Wed 09:00", dot:LIME},
-        {title:"Pre-install survey · Ó Riain", when:"Wed 14:00", dot:LIME},
-        {title:"Depot check · Ballincollig", when:"Thu 09:00", dot:AMBER}
+        {title:"Daly · Barcelona", when:"Sat 07:05", dot:LIME},
+        {title:"Solo group · Seville", when:"Sun 06:30", dot:LIME},
+        {title:"Gleeson · Washington DC", when:"Mon 11:40", dot:AMBER}
       ],
 
       /* dashboard */
       isDashboard: page === "Dashboard",
       metricsAspect: st.aspect,
       kpiKeys: st.kpiKeys,
-      dashTitle: "Kilbride Group · " + areaLabel,
+      dashTitle: "Freedom Travel · " + areaLabel,
       kpiEdit: st.kpiEdit,
       toggleKpiEdit: () => this.setState(prev => ({kpiEdit: !prev.kpiEdit})),
       kpiEditLabel: st.kpiEdit ? "Done" : "Edit KPIs",
@@ -3530,7 +3549,7 @@ export default class PulseLogic extends DCLogic {
           buttonLabel: running ? "Pause" : "Start",
           buttonIcon: running ? "M9 5.5v13 M15 5.5v13" : "M7 4.5v15l13-7.5-13-7.5Z",
           toggle: () => this.setState(prev => ({timerRunning: !prev.timerRunning,
-            timerTask: prev.timerTask || "Chase INV-10428 — Dunne & Sons",
+            timerTask: prev.timerTask || "Call Brendan Tierney about the €3,860 balance",
             timerPreset: prev.timerPreset || 25})),
           reset: () => this.setState({timerRunning:false, timerTask:null, timerPreset:null}),
           complete: () => this.setState({timerRunning:false, timerTask:null})
@@ -3647,8 +3666,8 @@ export default class PulseLogic extends DCLogic {
       }),
       scheduleNext: [
         {name:"Morning briefing", when:"Tomorrow 07:00", dot:LIME},
-        {name:"Overdue invoice reminder", when:"Tomorrow 08:00", dot:LIME},
-        {name:"Weekly stock check", when:"Thu 09:00", dot:AMBER}
+        {name:"Balance reminders", when:"Tomorrow 09:00", dot:LIME},
+        {name:"Final documents check", when:"Thu 09:00", dot:AMBER}
       ],
 
       /* home widget board */
@@ -3778,11 +3797,11 @@ export default class PulseLogic extends DCLogic {
       miniEmpty: st.miniThread.length === 0,
       miniGreeting: (() => { const h = new Date().getHours();
         const g = h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Still going";
-        return g + ", Martin"; })(),
+        return g + ", Ciara"; })(),
       miniSuggestions: [
         {label:"What changed today?", run:() => this.askMini("What changed today?")},
         {label:"What needs my decision?", run:() => this.askMini("What needs my decision?")},
-        {label:"Draft a chase for the worst account", run:() => this.askMini("Draft chase emails")}
+        {label:"Draft a reminder for the oldest balance", run:() => this.askMini("Draft a reminder for the oldest balance")}
       ],
       miniWorkSections: (() => {
         const openTasks = WORK_TASKS.filter(t => t.status !== "Done").slice(0, 4);
@@ -3806,9 +3825,9 @@ export default class PulseLogic extends DCLogic {
           {num:"03", title:"Notifications", icon:"M12 4a5.5 5.5 0 0 0-5.5 5.5v3.2L5 16h14l-1.5-3.3V9.5A5.5 5.5 0 0 0 12 4Z M9.8 19a2.2 2.2 0 0 0 4.4 0",
             statusText:"12 unread", statusColor:"#6ad0f0", open:notifsOpen, toggle:toggle("notifications"),
             isEmpty:false, emptyText:"",
-            rows:[{isCheck:false, title:"148 invoices posted to Xero overnight", hasTag:false},
-              {isCheck:false, title:"Aoife raised a €14,280 approval", hasTag:false},
-              {isCheck:false, title:"3 accounts moved off Standard rate", hasTag:false}],
+            rows:[{isCheck:false, title:"148 bookings posted to Vertical overnight", hasTag:false},
+              {isCheck:false, title:"Niamh raised the €7,200 Murphy approval", hasTag:false},
+              {isCheck:false, title:"3 balance reminders drafted by Ledger", hasTag:false}],
             hasLink:true, linkLabel:"All notifications", linkGo: () => this.setState({showNotifs:true, miniOpen:false}),
             wrapStyle: "background:var(--surface);border:1px solid var(--border);border-radius:var(--card-r,18px);overflow:hidden"}
         ];
@@ -4114,7 +4133,7 @@ export default class PulseLogic extends DCLogic {
         const live = st.agents.filter(a => a.state === "working" || a.state === "thinking").length;
         return (live ? live + " AGENTS RUNNING" : "NO AGENTS RUNNING") + " · SYNCED 2 MIN AGO";
       })(),
-      homeSubline: "Ask about any record, job or number you can see.",
+      homeSubline: "Here\u2019s what\u2019s happening across Freedom Travel and Solo Travel today.",
       approvalsPill: openKeys.length + " APPROVALS · €48,120 HELD",
       showApprovalNote: openKeys.length > 0 && !st.approvalNoteHidden,
       dismissApprovalNote: () => this.setState({approvalNoteHidden:true}),
@@ -4225,7 +4244,7 @@ export default class PulseLogic extends DCLogic {
         }
         return this._greetPick;
       })(),
-      greetingName: "Martin",
+      greetingName: "Ciara",
       enterSettings: (e) => this.hover("__settings", "Settings", "", e),
       leaveSettings: () => this.unhover("__settings"),
       // Always mounted: the resting state is the visible one, so the reveal is a
@@ -4235,6 +4254,7 @@ export default class PulseLogic extends DCLogic {
         style: labelStyle(st.hovered !== null, st.hoverTop)
       },
       isChat: page === "Home",
+      travelPage: TRAVEL_PAGES.includes(page) ? page : null,
       isBrief: page === "Brief",
       /* Home › Brief. Acting on an item writes the inbox and approval it is tied to as well. */
       brief: {
@@ -4280,34 +4300,34 @@ export default class PulseLogic extends DCLogic {
           confirmSummary: m.confirmSummary || "",
           confirmHash: "sha256 a4f19c…",
           hasActions: done && m.confirm !== true && !!m.actions,
-          actions:(m.actions || []).map(a => ({label:a[0], bg:a[1] ? LIME : "none", color:a[1] ? "var(--on-accent)" : "var(--ink)", border:a[1] ? LIME : "var(--border)", run:() => this.ask(a[0])}))
+          actions:(m.actions || []).map(a => ({label:a[0], bg:a[1] ? LIME : "none", color:a[1] ? "var(--on-accent)" : "var(--ink)", border:a[1] ? LIME : "var(--border)", run:() => (typeof a[2] === "function" ? a[2]() : this.ask(a[0]))}))
         };
       }),
       suggestions: [
-        {label:"Which organisations are over their limit?", run:() => this.ask("Which organisations are over their credit limit?")},
-        {label:"What is overdue in my work?", run:() => this.ask("Summarise the tasks running late")},
-        {label:"What visits are booked this week?", run:() => this.ask("What site visits are booked this week?")}
+        {label:"Which quotes have had no reply?", run:() => this.ask("Which quotes have had no reply?")},
+        {label:"Check everyone departing in the next seven days", run:() => this.ask("Check everything for customers departing in the next seven days")},
+        {label:"Which channel made the most profit this month?", run:() => this.ask("Which marketing channel generated the most gross profit this month?")}
       ],
       activity: [
-        {who:"Aoife Nolan", what:"raised purchase order PO-4471", event:"core.approval.created", when:"18m", dot:LIME},
-        {who:"Helios", what:"flagged Dunne & Sons payment behaviour", event:"core.notification.created", when:"2h", dot:AMBER},
-        {who:"Tom Walsh", what:"created a depot stock check visit", event:"site-visits.visit.created", when:"Yesterday", dot:NEUTRAL},
-        {who:"Overdue reminder", what:"sent 6 reminders", event:"core.automation.completed", when:"08:00", dot:LIME},
-        {who:"Ops Watchdog", what:"renewed the Xero connection", event:"core.integration.renewed", when:"02:14", dot:LIME}
+        {who:"Niamh Kelly", what:"raised the Murphy quote approval", event:"core.approval.created", when:"18m", dot:LIME},
+        {who:"Verity", what:"held the Gleeson travel pack", event:"core.notification.created", when:"2h", dot:AMBER},
+        {who:"Orla Quinn", what:"checked final documents for Saturday's departures", event:"departures.pack.checked", when:"Yesterday", dot:NEUTRAL},
+        {who:"Balance reminders", what:"drafted 3 reminders", event:"core.automation.completed", when:"09:00", dot:LIME},
+        {who:"Ledger", what:"reconciled payments with Vertical", event:"core.integration.synced", when:"02:14", dot:LIME}
       ],
       deployment: [
-        {k:"Client", v:"kilbride", font:MONO},
-        {k:"App name", v:"Kilbride Group Operations", font:"inherit"},
+        {k:"Client", v:"freedom-travel", font:MONO},
+        {k:"App name", v:"Freedom Travel Operations", font:"inherit"},
         {k:"Accent", v:"oklch(0.86 0.19 118)", font:MONO},
-        {k:"Terminology", v:"organisation → Merchant", font:"inherit"},
+        {k:"Terminology", v:"person → Traveller", font:"inherit"},
         {k:"Locale", v:"EUR · Europe/Dublin", font:"inherit"},
         {k:"Helios channels", v:"home, whatsapp", font:MONO}
       ],
       roles: [
-        {name:"Owner", grants:"all core permissions + site-visits:*", scope:"all", users:"1"},
+        {name:"Owner", grants:"all core permissions + departures:*", scope:"all", users:"1"},
         {name:"Accounts", grants:"core:organisation:*, core:approval:decide, core:task:*", scope:"all", users:"3"},
-        {name:"Installer", grants:"core:task:view, core:task:update, site-visits:visit:*", scope:"own", users:"9"},
-        {name:"Counter staff", grants:"core:person:view, core:organisation:view", scope:"location", users:"6"}
+        {name:"Travel consultant", grants:"core:task:view, core:task:update, departures:pack:*", scope:"own", users:"9"},
+        {name:"Customer care", grants:"core:person:view, core:organisation:view", scope:"location", users:"3"}
       ],
       paletteOpen: st.paletteOpen, showNotifs: st.showNotifs, query: st.query, draft: st.draft,
       noResults: results.length === 0,
@@ -4394,12 +4414,12 @@ export default class PulseLogic extends DCLogic {
         {label:"Agents", icon:ICONS.navAgents, go: () => this.setState({page:"Agents"})}
       ],
       composerPrompts: [
-        {label:"Chase the three invoices past 60 days", tag:"CASH", icon:ICONS.insights,
-          run: () => this.ask("Chase the three invoices past 60 days")},
-        {label:"What posted to Xero overnight?", tag:"HEALTH", icon:ICONS.health,
-          run: () => this.ask("What posted to Xero overnight?")},
-        {label:"Who should cover tomorrow's Ballincollig visit?", tag:"WORK", icon:ICONS.visits,
-          run: () => this.ask("Who should cover tomorrow's Ballincollig visit?")}
+        {label:"Remind the three balances past due", tag:"CASH", icon:ICONS.insights,
+          run: () => this.ask("Remind the three balances past due")},
+        {label:"What synced with Vertical overnight?", tag:"HEALTH", icon:ICONS.health,
+          run: () => this.ask("What synced with Vertical overnight?")},
+        {label:"Who should fix the Gleeson voucher today?", tag:"WORK", icon:ICONS.visits,
+          run: () => this.ask("Who should fix the Gleeson voucher today?")}
       ].map((p, i) => Object.assign(p, {
         rowStyle: "display:flex;align-items:center;gap:13px;width:100%;padding:10px 14px;background:none;border:0;"
           + (i ? "border-top:1px solid var(--border);" : "")

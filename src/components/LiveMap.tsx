@@ -6,8 +6,9 @@ import "../styles/livemap.css";
    drawn by MapLibre and recoloured from the page's theme tokens so the map sits
    in its card like the rest of Pulse on every theme. MapLibre loads with the
    first map on screen, not with the app.
-   Places are the big markers (a yard and its job count). Sites hang off their
-   place on a dashed route, and vans drive those routes unless motion is reduced.
+   Places are the big markers (a destination and its departure count). Sites hang off
+   their place on a dashed route, and transfers (`van`) drive those routes unless
+   motion is reduced.
    The map has a fixed height, so the card never jumps while tiles load. */
 
 export type LatLng = [number, number];
@@ -324,7 +325,7 @@ export default function LiveMap({ places, sites = [], active = null, onActive, h
       });
     }
 
-    // Vans first, so a yard and its count always sit on top of the traffic.
+    // Transfers first, so a destination and its count always sit on top of the traffic.
     if (!compact) {
       sites.forEach((s, i) => {
         if (!s.van) return;
@@ -444,7 +445,7 @@ export default function LiveMap({ places, sites = [], active = null, onActive, h
           {places.map((p) => (
             <li key={p.key}>
               {p.name}
-              {p.count != null ? ", " + p.count + " jobs" : ""}: {sites.filter((s) => s.place === p.key).map((s) => s.name + (s.van ? " (van on the way)" : "")).join(", ")}
+              {p.count != null ? ", " + p.count + " departures" : ""}: {sites.filter((s) => s.place === p.key).map((s) => s.name + (s.van ? " (transfer on the way)" : "")).join(", ")}
             </li>
           ))}
         </ul>

@@ -30,6 +30,9 @@ import AgentStudio from "./overlays/AgentStudio";
 import NewRecordDialog from "./overlays/NewRecordDialog";
 import CommandPalette from "./overlays/CommandPalette";
 import BackgroundGallery from "./overlays/BackgroundGallery";
+import TravelRoot from "../travel/TravelRoot";
+import TravelOverlays from "../travel/Overlays";
+import BrandSwitch, { BrandMark } from "../travel/BrandSwitch";
 
 type Props = { v: any };
 
@@ -78,16 +81,9 @@ export default function AppShell({ v }: Props) {
       </div>
       <nav data-rail-nav="1" style={css(v.railOuter)}>
         <div className={v.railOpen ? "rail-brand" : undefined} style={css(cat(v.railRowStyle, v.railOpen ? "" : "margin-bottom:18px"))}>
-          <button className={cx("ix0", "ix1")} onClick={v.toggleRail} title={v.railLabel} style={{"width":"36px","height":"36px","flex":"none","border":"0","borderRadius":"var(--cta-r,11px)","background":"var(--accent-fill,var(--accent))","color":"var(--on-accent)","boxShadow":"var(--accent-glow,none)","cursor":"pointer","display":"flex","alignItems":"center","justifyContent":"center","fontSize":"13px","fontWeight":"600","padding":"0","transition":"transform .2s var(--ease)"}}>
-            {"K"}
-          </button>
+          <BrandMark onClick={v.railOpen ? undefined : v.toggleRail} title={v.railOpen ? "Freedom Travel" : v.railLabel} />
           <span style={css(v.brandStyle)}>
-            <span style={{"display":"block","fontSize":"15px","fontWeight":"600","letterSpacing":"-.3px","color":"var(--ink)"}}>
-              {"Kilbride Group"}
-            </span>
-            <span style={{"display":"block","marginTop":"2px","fontSize":"9px","fontWeight":"500","letterSpacing":".16em","color":"var(--accent)"}}>
-              {"PULSE · OPERATIONS"}
-            </span>
+            <BrandSwitch />
           </span>
           {v.railOpen && (
             <>
@@ -145,10 +141,10 @@ export default function AppShell({ v }: Props) {
               <MeMini />
               <span style={css(v.brandStyle)}>
                 <span style={{"display":"block","fontSize":"14px","fontWeight":"500","color":"var(--ink)"}}>
-                  {"Martin Kilbride"}
+                  {"Ciara Mooney"}
                 </span>
                 <span style={{"display":"block","marginTop":"2px","fontSize":"12px","color":"var(--faint)"}}>
-                  {"Kilbride Group · Owner"}
+                  {"Freedom Travel · Managing Director"}
                 </span>
               </span>
             </div>
@@ -187,6 +183,7 @@ export default function AppShell({ v }: Props) {
           {v.isAgents && !v.agentsApprovals && !v.agentsOrg && <Agents v={v} />}
           {v.agentsOrg && <OrgChart v={v} />}
           {v.agentsApprovals && <AgentsApprovals v={v} />}
+          {v.travelPage && <TravelRoot page={v.travelPage} />}
         </div>
       </main>
       {v.showFab && (
@@ -211,6 +208,7 @@ export default function AppShell({ v }: Props) {
       {v.newRec?.open && <NewRecordDialog v={v} />}
       {v.paletteOpen && <CommandPalette v={v} />}
       {v.bgGallery?.open && <BackgroundGallery v={v} />}
+      <TravelOverlays />
     </div>
     </>
   );

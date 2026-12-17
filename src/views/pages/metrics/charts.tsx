@@ -101,7 +101,7 @@ export function TrendChart({ labels, tips, cur, prev, color, fmt, curLabel, prev
   target?: number;
   targetLabel?: string;
   height?: number;
-  /** False when a rise is bad news (callbacks, overdue debt). */
+  /** False when a rise is bad news (complaints, overdue balances). */
   moreGood?: boolean;
 }) {
   const [ref, w] = useWidth<HTMLDivElement>();

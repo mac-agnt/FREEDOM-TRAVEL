@@ -9,8 +9,8 @@ const HUES = ["#9fd6f0", "#e6c78a", "#c8b4f0", "#7fd8a4", "#e2a08c"];
 /** Thousands of euro, shown as millions once they pass a thousand. */
 const big = (k: number) => (k >= 1000 ? "€" + (k / 1000).toFixed(2).replace(/0$/, "") + "m" : "€" + Math.round(k) + "k");
 
-/* Sales: pick a month on the bars and the accounts and channels below re-rank
-   for that month. The gauge keeps the year honest against target. */
+/* Sales: pick a month on the bars and the consultants and lines of business below
+   re-rank for that month. The gauge keeps the year honest against target. */
 export default function Sales({ a, color, grid, series, openDrawer }: AreaProps) {
   const fmt = M.fmtFor(a.chartUnit);
   const noun = M.nounOf(a);
@@ -27,7 +27,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
   const target = Math.round((ytd * 1.08) / 50) * 50;
   const paced = ytd / target >= 0.9;
 
-  // Each account's month follows the business's month, with its own weather.
+  // Each consultant's month follows the business's month, with its own weather.
   const accounts = useMemo(() => {
     const rows = a.table.map((r, i) => ({ r, base: M.parseNum(r[1]) / 1000, hue: HUES[i % HUES.length] }));
     const scale = (m: number) => series.cur[m] / series.cur[last];
@@ -43,7 +43,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
       });
       const rest = series.cur[m] * 0.42;
       const restBefore = m > 0 ? series.cur[m - 1] * 0.42 : rest;
-      return { rows: list, rest: { key: "rest", name: "Every other account", sub: "Trade counter and walk-ins", value: rest, delta: M.pctChange(rest, restBefore), color: "var(--track)" } };
+      return { rows: list, rest: { key: "rest", name: "Everyone else", sub: "Eoin, Sinéad, Fiona and walk-ins", value: rest, delta: M.pctChange(rest, restBefore), color: "var(--track)" } };
     };
   }, [a, series, last]);
 
@@ -64,7 +64,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
     <>
       <div className="ma-row ma-row-a">
         <Card
-          title="Revenue by month"
+          title="Bookings by month"
           meta="Pick a month to see who drove it"
           style={{ "--i": 0 } as CSSProperties}
           actions={
@@ -86,7 +86,7 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
           <div className="ma-hero">
             <b>{fmt(series.cur[at])}</b>
             <Delta text={M.signed(mDelta)} up={mDelta >= 0} />
-            <span>{month} revenue{at === last ? ", month to date" : ""}</span>
+            <span>{month} bookings value{at === last ? ", month to date" : ""}</span>
           </div>
           <MonthBars labels={series.labels.slice(off)} values={series.cur.slice(off)} goal={goal} goalLabel={`Goal ${fmt(goal)}`} fmt={fmt} selected={at - off} onSelect={(i) => setSel(i + off)} color={color} />
         </Card>
@@ -111,14 +111,14 @@ export default function Sales({ a, color, grid, series, openDrawer }: AreaProps)
 
       <div className="ma-sec">
         <h3>Who drove {month}</h3>
-        <span>Accounts and channels re-rank as you pick a month</span>
+        <span>Consultants and lines of business re-rank as you pick a month</span>
       </div>
 
       <div className="ma-row ma-row-b">
-        <Card title={`Top accounts · ${month}`} meta="Change on the month before" style={{ "--i": 2 } as CSSProperties}>
+        <Card title={`Top consultants · ${month}`} meta="Change on the month before" style={{ "--i": 2 } as CSSProperties}>
           <Leaderboard rows={accounts(at).rows} pinned={accounts(at).rest} fmt={fmt} />
         </Card>
-        <Card title={a.splitTitle} meta={`${month}, share of revenue`} style={{ "--i": 3 } as CSSProperties}>
+        <Card title={a.splitTitle} meta={`${month}, share of bookings value`} style={{ "--i": 3 } as CSSProperties}>
           <RingSplit rows={channels} center={fmt(series.cur[at])} centerSub={month.toUpperCase()} />
         </Card>
         <Card

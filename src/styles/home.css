@@ -272,3 +272,5 @@
   .hm-think{animation:none;background:none;color:var(--dim)}
   .hm-bar::after{animation:none}
 }
+.hm-when.is-bad b{color:var(--bad)}
+.hm-when.is-warn b{color:var(--warn)}

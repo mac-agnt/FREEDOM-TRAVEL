@@ -85,10 +85,10 @@ function Paper({ doc, env, page, total, clauses, start }: { doc: M.DocDef; env: 
         <>
           <div className="sg-lh">
             <div>
-              <div className="sg-mark">{doc.org ?? "KILBRIDE GROUP"}</div>
-              {!doc.org && <div className="sg-tag">Plumbing and heating supplies</div>}
+              <div className="sg-mark">{doc.org ?? "FREEDOM TRAVEL"}</div>
+              {!doc.org && <div className="sg-tag">Holidays, cruises and escorted tours</div>}
             </div>
-            <div className="sg-addr">{doc.addr ?? "Little Island, Cork"}<br />Ref {doc.ref}</div>
+            <div className="sg-addr">{doc.addr ?? "freedomtravel.ie"}<br />Ref {doc.ref}</div>
           </div>
           <h3 className="sg-title">{doc.title}</h3>
           <div className="sg-dated">Dated {M.fmtDate(env.sentAt ?? env.editedAt)}</div>

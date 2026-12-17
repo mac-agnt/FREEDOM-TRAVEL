@@ -5,13 +5,13 @@
 const D = 1440, H = 60;
 
 /* Who is signed in. Envelopes with this email show "Your turn to sign". */
-export const SIGN_ME = { name: "Martin Kilbride", email: "martin@kilbridegroup.ie" };
+export const SIGN_ME = { name: "Ciara Mooney", email: "ciara@freedomtravel.ie" };
 
 /* One colour per signer, in the order they are added. Muted enough to read on dark and light. */
 export const SIGN_COLORS = ["#5b8def", "#d98a3a", "#a07ad6", "#2fa39a"];
 
 /* Shown in the audit trail next to each signer's IP. */
-export const SIGN_WHERE = "Cork, IE";
+export const SIGN_WHERE = "Dublin, IE";
 
 /* Closing clauses every seeded document shares. */
 export const SIGN_COMMON_CLAUSES = [
@@ -22,193 +22,173 @@ export const SIGN_COMMON_CLAUSES = [
 
 /* Documents render as real pages. `sides` label the two signature columns; `org`/`addr` set the letterhead. */
 export const SIGN_DOCS = {
-  "trade-terms": {
-    title: "Trade Terms Agreement 2027", ref: "KB-TT-2027-014",
-    intro: "This agreement is made between Kilbride Group Ltd of Little Island, Cork (“Kilbride Group”) and Casey Builders Ltd of Carrigaline, Cork (“the Customer”). It sets the terms the Customer trades on for 2027.",
-    sides: ["For Kilbride Group Ltd", "For Casey Builders Ltd"],
+  "booking-conditions": {
+    title: "Booking Conditions, Italy and Mediterranean Cruise", ref: "FT-BK-2027-0412",
+    intro: "These conditions are agreed between Freedom Travel Ltd (“Freedom Travel”) and Michael and Elaine Murphy of Castleknock, Dublin 15 (“the Client”) for the holiday described below. Signing confirms the Client has read them.",
+    sides: ["For Freedom Travel Ltd", "For the Client"],
     clauses: [
-      ["Trade account", "Kilbride Group will hold a trade account for the Customer with a credit limit of €40,000. Orders that take the balance over the limit are held until payment clears or the limit is raised in writing."],
-      ["Discount tiers", "Tier two pricing applies from €40,000 of annual spend and tier three from €90,000. Spend is measured on paid invoices in the calendar year and reviewed each quarter."],
-      ["Payment", "Invoices are due thirty days from the end of the month of delivery. Kilbride Group may place the account on stop if any invoice is more than thirty days past due."],
-      ["Delivery", "Orders placed before 14:00 on a working day are delivered the next day anywhere in Cork city and county. Site deliveries need a named contact and safe access for a 7.5 tonne vehicle."],
-      ["Returns", "Unused stock in its original packaging can be returned within thirty days for credit, less a 10% handling charge. Special-order items cannot be returned."]
+      ["The holiday", "Two adults, 4 to 17 June 2027, from Dublin: three nights in Rome, the high-speed train to Naples, two nights in Naples, a five-night MSC cruise from Naples to Barcelona, three nights in Barcelona and the flight home."],
+      ["Price", "€7,200 in total for two. Prices are checked again with each supplier on the day of booking, and Freedom Travel will tell the Client before going ahead if anything has changed."],
+      ["Payment", "A deposit of €1,500 secures the holiday. The balance of €5,700 is due 10 weeks before departure. Freedom Travel will send a reminder 21 days and 7 days before."],
+      ["Changes and cancellation", "Changes after booking may carry supplier charges, which are passed on at cost. Cancellation charges rise as departure gets closer and are set out in the schedule attached."],
+      ["Protection", "This is a package holiday. Freedom Travel is licensed and bonded, and the Client's money is protected as the law requires."]
     ]
   },
-  "lease": {
-    title: "Lease Renewal, Unit 4 Ballincollig Business Park", ref: "HP-L-0447", org: "HEGARTY PROPERTY", addr: "South Mall, Cork",
-    intro: "This renewal is made between Hegarty Property Ltd of South Mall, Cork (“the Landlord”) and Kilbride Group Ltd of Little Island, Cork (“the Tenant”). It renews the lease of 1 February 2022 on the terms below.",
-    sides: ["For Hegarty Property Ltd", "For Kilbride Group Ltd"],
+  "garda": {
+    title: "Booking Conditions, Lake Garda", ref: "FT-BK-2027-0398",
+    intro: "These conditions are agreed between Freedom Travel Ltd (“Freedom Travel”) and Gerard Fahy of Lucan, Co. Dublin, for a party of six (“the Client”). Signing confirms the Client has read them.",
+    sides: ["For Freedom Travel Ltd", "For the Client"],
     clauses: [
-      ["Premises", "Unit 4, Ballincollig Business Park: a 1,850 sq m warehouse with trade counter, yard and twelve parking spaces, as outlined in red on the attached plan."],
-      ["Term", "Five years from 1 February 2027. The Tenant may end the lease at the end of year three by giving six months' written notice."],
-      ["Rent", "€148,000 a year plus VAT, paid quarterly in advance. Rent is reviewed to open market rent at the start of year four."],
-      ["Service charge", "The estate service charge is capped at €9,600 a year for the first three years and then follows actual cost."],
-      ["Repairs", "The Tenant keeps the interior in good repair. The Landlord stays responsible for the roof, the structure and the yard surface."]
+      ["The holiday", "Six adults, ten nights at Lake Garda in July 2027, with flights from Dublin to Verona and private transfers."],
+      ["Price", "€9,120 in total for six. Prices were checked with each supplier on the day of booking."],
+      ["Payment", "The deposit of €1,800 has been received. The balance of €7,320 is due 10 weeks before departure, with reminders 21 days and 7 days before."],
+      ["Changes and cancellation", "Changes after booking may carry supplier charges, which are passed on at cost. Cancellation charges rise as departure gets closer and are set out in the schedule attached."],
+      ["Protection", "This is a package holiday. Freedom Travel is licensed and bonded, and the Client's money is protected as the law requires."]
     ]
   },
-  "supply": {
-    title: "Supply Agreement 2027", ref: "MPS-SA-2027-031", org: "MUNSTER PLUMBING SUPPLIES", addr: "Kinsale Road, Cork",
-    intro: "This agreement is made between Munster Plumbing Supplies Ltd of Kinsale Road, Cork (“the Supplier”) and Kilbride Group Ltd of Little Island, Cork (“the Customer”).",
-    sides: ["For Munster Plumbing Supplies Ltd", "For Kilbride Group Ltd"],
+  "ground-handler": {
+    title: "Ground Services Agreement 2027", ref: "AGS-FT-2027-08", org: "AEOLIAN GROUND SERVICES", addr: "Via Roma, Palermo",
+    intro: "This agreement is made between Aeolian Ground Services Srl of Palermo (“the Supplier”) and Solo Travel, a trading name of Freedom Travel Ltd (“Solo Travel”), for the escorted departures of Sicily and the Aeolian Islands in 2027.",
+    sides: ["For Aeolian Ground Services Srl", "For Freedom Travel Ltd"],
     clauses: [
-      ["Products", "Boilers, cylinders, pipe and fittings listed in Schedule 1, delivered to the Customer's sites at Little Island, Ballincollig and Mallow."],
-      ["Pricing", "Schedule 1 prices are fixed for twelve months from 1 January 2027. Copper lines move monthly with the LME copper price."],
-      ["Volume rebate", "A 2.5% rebate applies to annual purchases above €600,000, paid as a credit note in February of the following year."],
-      ["Lead times", "Stock lines arrive within 48 hours of order. Non-stock lines arrive within ten working days unless the Supplier confirms otherwise in writing."],
-      ["Faulty goods", "Products meet the relevant IS EN standards. Faulty goods are replaced or credited within fourteen days of notice."]
+      ["Departures", "Three departures in May, September and October 2027, each for up to sixteen guests and one Solo Travel tour leader."],
+      ["Rooms", "Every guest has a single room at the twin share rate, so no guest pays a single supplement."],
+      ["Release", "Unsold rooms are released 150 days before each departure unless Solo Travel confirms them in writing and pays the deposit."],
+      ["Payment", "A deposit of €600 per confirmed room, with the balance 45 days before departure."],
+      ["Services", "Hotels, the ferry to Lipari and Salina, all coach transfers and the local guides named in Schedule 1."]
     ]
   },
-  "credit": {
-    title: "Trade Credit Application", ref: "KB-CA-2026-118",
-    intro: "This application is made by Fitzgerald Heating Ltd, company number 584213, of Mallow Road, Cork (“the Applicant”) to Kilbride Group Ltd for a trade account.",
-    sides: ["Approved for Kilbride Group Ltd", "For the Applicant"],
+  "tour-leader": {
+    title: "Tour Leader Agreement 2027", ref: "ST-TL-2027-03",
+    intro: "This agreement is made between Freedom Travel Ltd, trading as Solo Travel (“Solo Travel”), and Tomás Kinsella (“the Tour Leader”) for the 2027 season.",
+    sides: ["For Freedom Travel Ltd", "Tour Leader"],
     clauses: [
-      ["Credit requested", "A limit of €15,000 on thirty-day terms, for plumbing and heating supplies collected from the trade counter or delivered to site."],
-      ["References", "Bank: AIB, Patrick Street, Cork. Trade: Munster Plumbing Supplies and Cork Electrical Wholesale, both trading with the Applicant since 2019."],
-      ["Retention of title", "Goods remain the property of Kilbride Group until they are paid for in full, even where they have been fitted."],
-      ["Late payment", "Overdue balances carry interest under the European Communities (Late Payment in Commercial Transactions) Regulations 2012."],
-      ["Credit checks", "The Applicant agrees to Kilbride Group running credit checks and sharing payment history with credit reference agencies."]
+      ["Departures", "Sicily and the Aeolian Islands in May, September and October 2027, and any other departure agreed in writing."],
+      ["Fee", "€165 a day while escorting, with flights, rooms and meals paid by Solo Travel."],
+      ["Duties", "Looking after the group from Dublin Airport and back, a daily briefing, and a short report to Pádraig Healy at the end of each departure."],
+      ["Out of hours", "The Freedom Travel out-of-hours line is the Tour Leader's first call for anything a guest needs."]
     ]
   },
   "variation": {
-    title: "Contract Variation, Senior Installer", ref: "KB-HR-2026-022",
-    intro: "This letter varies the contract of employment between Kilbride Group Ltd (“the Company”) and Séamus Byrne (“the Employee”) dated 4 April 2016. All other terms stay the same.",
-    sides: ["For Kilbride Group Ltd", "Employee"],
+    title: "Contract Variation, Groups and Escorted Tours Coordinator", ref: "FT-HR-2026-014",
+    intro: "This letter varies the contract of employment between Freedom Travel Ltd (“the Company”) and Pádraig Healy (“the Employee”). All other terms stay the same.",
+    sides: ["For Freedom Travel Ltd", "Employee"],
     clauses: [
-      ["Role", "Senior installer, based at the Ballincollig depot, effective 1 December 2026."],
-      ["Pay", "Annual salary rises to €58,500, paid monthly. On-call weeks are paid at €180 each, on a rota of one week in four."],
-      ["Hours", "Thirty-nine hours a week across five days. Call-outs during an on-call week count toward overtime at time and a half."],
-      ["Vehicle", "A company van and fuel card for business use. Private use is limited to travel between home and the depot."],
-      ["Training", "The Company pays for RGII renewal and heat pump certification. Fees are repayable on a sliding scale if the Employee leaves within twelve months."]
+      ["Role", "Groups and Escorted Tours Coordinator for Solo Travel, effective 1 January 2027."],
+      ["Hours", "Thirty-seven and a half hours a week. Two days a week may be worked from home."],
+      ["Travel", "Up to two familiarisation trips a year, agreed with Róisín Gallagher in advance."]
     ]
   },
-  "site-access": {
-    title: "Site Access Agreement, Riverside Quarter", ref: "RD-SA-0912", org: "RIVERSIDE DEVELOPMENTS", addr: "Lapps Quay, Cork",
-    intro: "This agreement is made between Riverside Developments Ltd (“the Developer”) and Kilbride Group Ltd (“the Supplier”) for deliveries to the Riverside Quarter site on Monahan Road, Cork.",
-    sides: ["For Riverside Developments Ltd", "For Kilbride Group Ltd"],
+  "transfers": {
+    title: "Ground Transfer Agreement", ref: "CT-FT-0219", org: "CAPITAL TRANSFERS", addr: "Arlington, Virginia",
+    intro: "This agreement is made between Capital Transfers LLC (“the Supplier”) and Freedom Travel Ltd (“Freedom Travel”) for airport transfers in the Washington DC area.",
+    sides: ["For Capital Transfers LLC", "For Freedom Travel Ltd"],
     clauses: [
-      ["Access", "Deliveries run Monday to Friday, 07:30 to 16:00, through Gate B. Vehicles over 7.5 tonnes need 24 hours' notice to the site office."],
-      ["Safety", "Drivers hold a current Safe Pass, wear site PPE and complete the site induction before their first delivery."],
-      ["Storage", "Materials may be stored in compound C2. They stay at the Supplier's risk until handed over to the Developer's foreman."],
-      ["Insurance", "The Supplier holds public liability cover of at least €6.5 million and provides a certificate on request."]
+      ["Service", "Private arrival and departure transfers between Dulles, Reagan National and BWI airports and hotels in the Washington DC area."],
+      ["Vouchers", "A voucher is sent for each booking within two working days. The voucher must show the hotel name and address exactly as booked."],
+      ["Corrections", "Any error on a voucher is corrected within one working day of Freedom Travel pointing it out."],
+      ["Payment", "Net rates in Schedule 1, paid monthly in arrears."]
     ]
   },
-  "payment-plan": {
-    title: "Payment Plan Agreement", ref: "KB-PP-2026-007",
-    intro: "This agreement is made between Kilbride Group Ltd (“Kilbride Group”) and Dunne & Sons Ltd of Bishopstown, Cork (“the Customer”) to clear the overdue balance on the Customer's trade account.",
-    sides: ["For Kilbride Group Ltd", "For Dunne & Sons Ltd"],
+  "honeymoon": {
+    title: "Booking Conditions, Maldives Honeymoon", ref: "FT-BK-2026-0388",
+    intro: "These conditions are agreed between Freedom Travel Ltd and Aoibhinn and Rory O'Connor (“the Client”) for their honeymoon.",
+    sides: ["For Freedom Travel Ltd", "For the Client"],
     clauses: [
-      ["Balance", "€28,410 is overdue across nine invoices, the oldest being INV-10233. The Customer accepts the balance as correct."],
-      ["Instalments", "Six monthly payments of €4,735 by direct debit, starting 15 December 2026."],
-      ["Account status", "The account stays on stop until two instalments clear. It then reopens with a €10,000 limit, with orders above that paid on delivery."],
-      ["Default", "If an instalment is more than seven days late, the full remaining balance falls due at once."],
-      ["Guarantee", "The personal guarantee in section four of the 2011 credit application stays in force until the balance is cleared."]
+      ["The holiday", "Two adults, ten nights in the Maldives with two nights in Dubai on the way, from Dublin."],
+      ["Payment", "Deposit paid on booking. The balance was due 10 weeks before departure and has been received in full."],
+      ["Protection", "This is a package holiday. Freedom Travel is licensed and bonded, and the Client's money is protected as the law requires."]
     ]
   },
-  "van-hire": {
-    title: "Vehicle Hire Agreement", ref: "CVR-H-5530", org: "CORK VAN RENTALS", addr: "Tramore Road, Cork",
-    intro: "This agreement is made between Cork Van Rentals Ltd (“the Owner”) and Kilbride Group Ltd (“the Hirer”) for the hire of the vehicles listed below.",
-    sides: ["For Cork Van Rentals Ltd", "For Kilbride Group Ltd"],
+  "solo-booking": {
+    title: "Solo Travel Booking Form", ref: "ST-BF-2027",
+    intro: "Booking form for an escorted Solo Travel holiday. Signing confirms the guest has read the booking conditions and the walking grade for the trip.",
+    sides: ["For Solo Travel", "Guest"],
     clauses: [
-      ["Vehicles", "Four Ford Transit Custom vans on twelve month hire from 6 January 2027, replacing Vans 01 to 04."],
-      ["Charges", "€1,140 per van per month including servicing and tyres. Fuel, tolls and fines are paid by the Hirer."],
-      ["Mileage", "36,000 km per van per year. Extra mileage is charged at €0.12 per km at the end of the hire."],
-      ["Insurance", "Fully comprehensive cover for named drivers aged 25 and over who have held a full licence for two years."]
+      ["Departure", "Sicily and the Aeolian Islands, May 2027, escorted by Tomás Kinsella."],
+      ["Room", "A single room throughout, with no single supplement."],
+      ["Payment", "A deposit of €350 secures the place. The balance is due 10 weeks before departure."],
+      ["Walking", "Moderate walking with steps on the islands. Please tell us about anything that would make this hard."]
     ]
   },
-  "framework": {
-    title: "Framework Agreement 2026", ref: "KB-FW-2026-003",
-    intro: "This framework is made between Kilbride Group Ltd and Casey Builders Ltd of Carrigaline, Cork. It sets the discount tiers and payment terms for 2026.",
-    sides: ["For Kilbride Group Ltd", "For Casey Builders Ltd"],
+  "proposal-accept": {
+    title: "Holiday Proposal Acceptance", ref: "FT-PA",
+    intro: "Signing below accepts the holiday proposal from Freedom Travel Ltd and asks Freedom Travel to book it at the price shown.",
+    sides: ["For Freedom Travel Ltd", "Accepted for the Client"],
     clauses: [
-      ["Discount tiers", "Tier two applies from €40,000 of annual spend. Casey Builders passed this threshold in August 2026."],
-      ["Pricing", "Prices follow the June supplier agreement with Munster Plumbing Supplies. Changes there flow through without a separate negotiation."],
-      ["Termination", "Either party may end the framework on sixty days' notice. Nothing here prevents the account being placed on stop for non-payment."]
-    ]
-  },
-  "quote": {
-    title: "Quote Acceptance, Q-2291", ref: "Q-2291",
-    intro: "Quote Q-2291 from Kilbride Group Ltd to Ó Riain Builders, Glanmire, for the heating package at Ashgrove, units 1 to 6. Signing below accepts the quote.",
-    sides: ["For Kilbride Group Ltd", "Accepted for the customer"],
-    clauses: [
-      ["Scope", "Six air-to-water heat pumps with cylinders, manifolds and underfloor pipework, delivered in two drops to suit the build programme."],
-      ["Price", "€61,880 plus VAT at 23%, held for thirty days from the date of the quote."],
-      ["Payment", "30% on acceptance. The balance is due thirty days after the final delivery."]
-    ]
-  },
-  "licence": {
-    title: "Licence Agreement, Mallow Yard", ref: "KB-LIC-2026-002",
-    intro: "This licence is made between Blackwater Estates Ltd (“the Licensor”) and Kilbride Group Ltd (“the Licensee”) for use of the yard at Annabella, Mallow.",
-    sides: ["For Blackwater Estates Ltd", "For Kilbride Group Ltd"],
-    clauses: [
-      ["Use", "Open storage of pipe, cylinders and building materials, and parking for up to six company vans."],
-      ["Fee", "€2,350 a month plus VAT, paid monthly in advance. The licence runs from month to month."],
-      ["Ending", "Either party may end the licence on one month's written notice. The yard is handed back clear of stock."]
+      ["Price", "The total price in the proposal, checked again with each supplier on the day of booking."],
+      ["Deposit", "The deposit shown in the proposal secures the holiday."]
     ]
   },
   "nda": {
-    title: "Mutual Non-Disclosure Agreement", ref: "KB-NDA-2026-019",
-    intro: "This agreement is made between Kilbride Group Ltd and Lee Valley Mechanical Ltd ahead of talks about a joint tender for the Mercy Hospital plant room upgrade.",
-    sides: ["For Kilbride Group Ltd", "For Lee Valley Mechanical Ltd"],
+    title: "Mutual Non-Disclosure Agreement", ref: "FT-NDA-2026-006",
+    intro: "This agreement is made between Freedom Travel Ltd and Kerry Coach Tours Ltd ahead of talks about a joint escorted programme for 2028.",
+    sides: ["For Freedom Travel Ltd", "For Kerry Coach Tours Ltd"],
     clauses: [
-      ["Confidential information", "Pricing, supplier terms, drawings and anything marked confidential that either party shares during the talks."],
-      ["Use", "Confidential information is used only to prepare the joint tender, and shared only with staff who need it for that purpose."],
-      ["Duration", "These obligations last for two years from signing, whether or not the tender goes ahead."]
+      ["Confidential information", "Supplier rates, customer numbers and anything marked confidential that either party shares during the talks."],
+      ["Use", "Confidential information is used only to plan the joint programme, and shared only with staff who need it."],
+      ["Duration", "These obligations last for two years from signing, whether or not the programme goes ahead."]
     ]
   }
 };
 
 /* What "From Canvas" offers. `doc` points at SIGN_DOCS. */
 export const SIGN_CANVAS_PICKS = [
-  { name: "Casey Builders framework 2026.pdf", where: "Clients / Casey Builders", meta: "2 pages", doc: "framework" },
-  { name: "Quote template.pdf", where: "Templates", meta: "2 pages", doc: "quote" },
-  { name: "Mallow yard licence.pdf", where: "Company OS / Property", meta: "2 pages", doc: "licence" },
-  { name: "Lee Valley Mechanical NDA.pdf", where: "Clients / Lee Valley Mechanical", meta: "2 pages", doc: "nda" }
+  { name: "Holiday proposal acceptance.pdf", where: "Templates", meta: "1 page", doc: "proposal-accept" },
+  { name: "Solo Travel booking form.pdf", where: "Brands / Solo Travel", meta: "2 pages", doc: "solo-booking" },
+  { name: "Sicily ground services 2027.pdf", where: "Suppliers", meta: "2 pages", doc: "ground-handler" },
+  { name: "Kerry Coach Tours NDA.pdf", where: "Suppliers", meta: "2 pages", doc: "nda" }
 ];
 
 /* Envelopes in the Sent list, newest work first. `party` is the signature column (0 left, 1 right). */
 export const SIGN_ENVELOPES = [
-  { id: "env-casey", title: "Casey Builders trade terms 2027", doc: "trade-terms", status: "waiting", sentAgo: 3 * D + 2 * H,
-    message: "Hi Dermot, here are the 2027 trade terms we went through on Tuesday. Sign where marked and they apply from 1 January. Martin",
+  { id: "env-casey", title: "Fahy party of six, Lake Garda booking conditions", doc: "garda", status: "waiting", sentAgo: 3 * H + 20,
+    message: "Hi Gerard, here are the booking conditions for Lake Garda. Sign where marked and Eoin will send the tickets in due course. Ciara",
     signers: [
-      { name: "Martin Kilbride", email: "martin@kilbridegroup.ie", party: 0, me: true, state: "signed", signedAgo: 3 * D + 2 * H - 4 },
-      { name: "Dermot Casey", email: "dermot@caseybuilders.ie", party: 1, state: "viewed", viewedAgo: D + 3 * H }
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 0, me: true, state: "signed", signedAgo: 3 * H + 16 },
+      { name: "Gerard Fahy", email: "gerard.fahy@gmail.com", party: 1, state: "viewed", viewedAgo: 2 * H }
     ] },
-  { id: "env-lease", title: "Ballincollig depot lease renewal", doc: "lease", status: "waiting", sentAgo: D + 5 * H,
-    message: "Brian, the renewal as agreed between the solicitors. Sign first and I'll countersign. Martin",
+  { id: "env-sicily", title: "Sicily ground services 2027", doc: "ground-handler", status: "waiting", sentAgo: D + 5 * H,
+    message: "Ciara, the 2027 agreement with the single room clause as discussed. Signed on our side. Giulia",
     signers: [
-      { name: "Brian Hegarty", email: "brian@hegartyproperty.ie", party: 0, state: "signed", viewedAgo: D + 2 * H, signedAgo: 20 * H },
-      { name: "Martin Kilbride", email: "martin@kilbridegroup.ie", party: 1, me: true, state: "waiting" }
+      { name: "Giulia Ferrante", email: "giulia@aeoliangs.it", party: 0, state: "signed", viewedAgo: D + 2 * H, signedAgo: 20 * H },
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 1, me: true, state: "waiting" }
     ] },
-  { id: "env-dunne", title: "Dunne & Sons payment plan", doc: "payment-plan", status: "draft", editedAgo: 7 * D + 2 * H, signers: [] },
-  { id: "env-vans", title: "Van fleet hire, Cork Van Rentals", doc: "van-hire", status: "draft", editedAgo: 2 * D + 4 * H,
-    message: "Declan, the hire agreement for the four Transits from January. Tom countersigns for us. Martin",
+  { id: "env-murphy", title: "Murphy booking conditions, Italy and cruise", doc: "booking-conditions", status: "draft", editedAgo: 14 * H,
+    message: "Hi Michael and Elaine, here are the booking conditions for June. Sign where marked and Niamh will take the €1,500 deposit and book everything the same day. Ciara",
     signers: [
-      { name: "Declan Murphy", email: "declan@corkvanrentals.ie", party: 0, state: "waiting" },
-      { name: "Tom Walsh", email: "tom@kilbridegroup.ie", party: 1, state: "waiting" }
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 0, me: true, state: "waiting" },
+      { name: "Michael Murphy", email: "michael.murphy@eircom.net", party: 1, state: "waiting" }
     ] },
-  { id: "env-seamus", title: "Séamus Byrne contract variation", doc: "variation", status: "signed", sentAgo: 9 * D,
-    message: "Séamus, your updated contract with the new rate and on-call terms. Martin",
+  { id: "env-hayes", title: "Margaret Hayes, Sicily booking form", doc: "solo-booking", status: "draft", editedAgo: 5 * H, signers: [] },
+  { id: "env-nda", title: "Kerry Coach Tours NDA", doc: "nda", status: "draft", editedAgo: 2 * D + 4 * H,
+    message: "Seán, the NDA before we talk about 2028. Róisín countersigns for us. Ciara",
     signers: [
-      { name: "Martin Kilbride", email: "martin@kilbridegroup.ie", party: 0, me: true, state: "signed", signedAgo: 9 * D - 10 },
-      { name: "Séamus Byrne", email: "seamus@kilbridegroup.ie", party: 1, state: "signed", viewedAgo: 8 * D + 6 * H, signedAgo: 8 * D }
+      { name: "Seán Ó Súilleabháin", email: "sean@kerrycoachtours.ie", party: 1, state: "waiting" },
+      { name: "Róisín Gallagher", email: "roisin@solotravel.ie", party: 0, state: "waiting" }
     ] },
-  { id: "env-munster", title: "Munster Plumbing supply agreement 2027", doc: "supply", status: "signed", sentAgo: 16 * D,
-    message: "Cathal, the 2027 supply agreement with the copper clause as discussed. Martin",
+  { id: "env-tomas", title: "Tomás Kinsella tour leader agreement 2027", doc: "tour-leader", status: "signed", sentAgo: 18 * D,
+    message: "Tomás, your 2027 agreement with the three Sicily dates. Ciara",
     signers: [
-      { name: "Cathal Moore", email: "cathal@munsterplumbing.ie", party: 0, state: "signed", viewedAgo: 15 * D + 4 * H, signedAgo: 13 * D + 2 * H },
-      { name: "Martin Kilbride", email: "martin@kilbridegroup.ie", party: 1, me: true, state: "signed", signedAgo: 13 * D }
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 0, me: true, state: "signed", signedAgo: 18 * D - 10 },
+      { name: "Tomás Kinsella", email: "tomas@solotravel.ie", party: 1, state: "signed", viewedAgo: 17 * D + 6 * H, signedAgo: 16 * D }
     ] },
-  { id: "env-fitz", title: "Fitzgerald Heating credit application", doc: "credit", status: "signed", sentAgo: 22 * D,
-    message: "Máire, the credit application for your new account. Aoife countersigns once the references are back. Martin",
+  { id: "env-oconnor", title: "O'Connor honeymoon booking conditions", doc: "honeymoon", status: "signed", sentAgo: 10 * D,
+    message: "Aoibhinn, the booking conditions for the Maldives. Aisling has everything else in hand. Ciara",
     signers: [
-      { name: "Máire Fitzgerald", email: "maire@fitzheating.ie", party: 1, state: "signed", viewedAgo: 22 * D - 50, signedAgo: 21 * D + 3 * H },
-      { name: "Aoife Nolan", email: "aoife@kilbridegroup.ie", party: 0, state: "signed", signedAgo: 21 * D }
+      { name: "Aoibhinn O'Connor", email: "aoibhinn.oconnor@gmail.com", party: 1, state: "signed", viewedAgo: 10 * D - 50, signedAgo: 9 * D + 3 * H },
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 0, me: true, state: "signed", signedAgo: 9 * D }
     ] },
-  { id: "env-riverside", title: "Riverside Developments site access agreement", doc: "site-access", status: "signed", sentAgo: 30 * D,
-    message: "Gráinne, the site access agreement for deliveries to Riverside Quarter. Martin",
+  { id: "env-padraig", title: "Pádraig Healy contract variation", doc: "variation", status: "signed", sentAgo: 22 * D,
+    message: "Pádraig, your updated contract for the groups role from January. Ciara",
     signers: [
-      { name: "Gráinne Walsh", email: "grainne@riversidedev.ie", party: 0, state: "signed", viewedAgo: 30 * D - 40, signedAgo: 29 * D + H },
-      { name: "Martin Kilbride", email: "martin@kilbridegroup.ie", party: 1, me: true, state: "signed", signedAgo: 29 * D }
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 0, me: true, state: "signed", signedAgo: 22 * D - 10 },
+      { name: "Pádraig Healy", email: "padraig@solotravel.ie", party: 1, state: "signed", viewedAgo: 21 * D + 6 * H, signedAgo: 21 * D }
+    ] },
+  { id: "env-capital", title: "Capital Transfers supplier agreement", doc: "transfers", status: "signed", sentAgo: 30 * D,
+    message: "Dana, the transfer agreement for Washington with the voucher clause we discussed. Ciara",
+    signers: [
+      { name: "Dana Whitfield", email: "dana@capitaltransfers.com", party: 0, state: "signed", viewedAgo: 30 * D - 40, signedAgo: 29 * D + H },
+      { name: "Ciara Mooney", email: "ciara@freedomtravel.ie", party: 1, me: true, state: "signed", signedAgo: 29 * D }
     ] }
 ];

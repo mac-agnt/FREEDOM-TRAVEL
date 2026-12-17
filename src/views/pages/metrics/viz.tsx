@@ -3,7 +3,7 @@ import { smooth, useWidth } from "./charts";
 import LiveMap, { type LatLng } from "../../../components/LiveMap";
 
 /* Signature visuals for the Metrics areas. Each one is interactive in a way that
-   answers a question: which month, which account, which channel, which crew. */
+   answers a question: which month, which consultant, which channel, which coordinator. */
 
 const still = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -329,7 +329,7 @@ export function Quadrant({ points, xFmt, yFmt, xLabel, yLabel, active, onActive 
   );
 }
 
-/* ── crew timeline: who is where this week ─────────────────────────────── */
+/* ── coordinator timeline: who is checking what this week ──────────────── */
 
 export type Lane = { key: string; name: string; role: string; color: string; load: number; open?: boolean };
 export type Job = { id: string; lane: string; day: number; start: number; dur: number; title: string; client: string; loc: string; locColor: string };
@@ -433,7 +433,7 @@ export function Gantt({ lanes, jobs, days, from, to, nowDay, nowHour, onAssign, 
   );
 }
 
-/* ── depot map: the yards, this week's sites and the vans on the road, on a real map ─ */
+/* ── destination map: the regions, this week's travellers and the transfers on the road, on a real map ─ */
 
 export type Depot = { key: string; name: string; at: LatLng; jobs: number; color: string };
 export type Site = { name: string; at: LatLng; depot: string; van?: boolean };
@@ -442,7 +442,7 @@ export function DepotMap({ depots, sites, active, onActive }: { depots: Depot[];
   return (
     <div className="ma-map">
       <LiveMap
-        label="Yards and this week's sites"
+        label="Destinations and this week's travellers"
         height={256}
         places={depots.map((d) => ({ key: d.key, name: d.name, at: d.at, color: d.color, count: d.jobs }))}
         sites={sites.map((s) => ({ name: s.name, at: s.at, place: s.depot, van: s.van }))}

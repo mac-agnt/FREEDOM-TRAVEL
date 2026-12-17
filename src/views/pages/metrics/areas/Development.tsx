@@ -5,12 +5,13 @@ import * as M from "../model";
 import { MiniLine, UptimeBars, type Day } from "../viz";
 import { sum, type AreaProps } from "./types";
 
-const MODULE_OF: Record<string, string> = { "visit escalation": "site-visits" };
+const MODULE_OF: Record<string, string> = { "MSC Cruises": "cruise line" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/* Development: a status page for the automations Pulse runs, the modules on a
-   release line, and the runs trend. Every automation runs clean in the demo.
-   Name one in BROKEN to see the stopped state and its Reconnect button. */
+/* Suppliers (area id development): the rate checks Atlas runs per supplier, the
+   connections Pulse has today and the ones proposed, and the checks trend. Every
+   supplier answers clean in the demo. Name one in BROKEN to see the stopped state
+   and its Reconnect button. Rates are demo figures, not live pricing. */
 const BROKEN: string[] = [];
 export default function Development({ a, color, series }: AreaProps) {
   const fmt = M.fmtFor(a.chartUnit);
@@ -29,14 +30,14 @@ export default function Development({ a, color, series }: AreaProps) {
           const s: Day["s"] = broken && (i === 59 || i === 31 || i === 12) ? "bad" : "ok";
           const per = Math.max(1, Math.round((runs / 30) * (0.6 + r() * 0.8)));
           const label = d.getDate() + " " + MONTHS[d.getMonth()];
-          return { s, label, note: s === "ok" ? `${per} runs, all clean` : `${per} runs, stopped until reconnected` };
+          return { s, label, note: s === "ok" ? `${per} rate checks, all answered` : `${per} rate checks, stopped until reconnected` };
         });
         const bad = days.filter((d) => d.s === "bad").length;
         const warn = days.filter((d) => d.s === "warn").length;
         const success = 100 - (bad * 1.4 + warn * 0.3) / 1.2;
         return {
           name,
-          module: MODULE_OF[name] || "core",
+          module: MODULE_OF[name] || "bedbank",
           runs,
           days,
           broken,
@@ -68,8 +69,8 @@ export default function Development({ a, color, series }: AreaProps) {
   return (
     <>
       <Card
-        title="Automations"
-        meta="Every run is logged with its input and output"
+        title="Rate checks by supplier"
+        meta="Every check Atlas runs is logged with the rates it saw"
         pad={false}
         className="ma-status"
         style={{ "--i": 0 } as CSSProperties}
@@ -80,16 +81,16 @@ export default function Development({ a, color, series }: AreaProps) {
             </Chip>
           ) : (
             <Chip tone="ok" dot>
-              All running
+              All answering
             </Chip>
           )
         }
       >
         <div className="ma-st-row is-head">
-          <span>Automation</span>
+          <span>Supplier</span>
           <span>Last 60 days</span>
-          <span>Success</span>
-          <span>Runs, 30 days</span>
+          <span>Answered</span>
+          <span>Checks, 30 days</span>
           <span>Avg time</span>
           <span />
         </div>
@@ -151,7 +152,7 @@ export default function Development({ a, color, series }: AreaProps) {
       </Card>
 
       <div className="ma-row ma-row-a">
-        <Card title="Modules on the release line" meta="What is installed, and what it added to the build" style={{ "--i": 1 } as CSSProperties}>
+        <Card title="Connections" meta="What Pulse reads today, and what is proposed next" style={{ "--i": 1 } as CSSProperties}>
           <div className="ma-rel">
             {modules.map((m, i) => {
                 const avail = /available/i.test(m.state) && installing !== "done";
@@ -163,14 +164,14 @@ export default function Development({ a, color, series }: AreaProps) {
                     </span>
                     <div className="ma-rel-card">
                       <b>{m.name}</b>
-                      <small>{avail ? m.adds : (m.version === "—" ? "1.0.0" : m.version) + " · " + m.adds}</small>
+                      <small>{avail ? m.adds : (/proposed/i.test(m.version) ? "requested today" : m.version) + " · " + m.adds}</small>
                       {avail ? (
                         <Btn size="sm" variant="secondary" onClick={install} disabled={installing === "busy"}>
-                          {installing === "busy" ? "Installing…" : "Install"}
+                          {installing === "busy" ? "Requesting…" : "Request"}
                         </Btn>
                       ) : (
                         <Chip tone={/always/.test(m.state) ? "accent" : "ok"} dot>
-                          {/available/i.test(m.state) ? "installed just now" : m.state}
+                          {/available/i.test(m.state) ? "requested just now" : m.state}
                         </Chip>
                       )}
                     </div>
@@ -179,13 +180,13 @@ export default function Development({ a, color, series }: AreaProps) {
               })}
           </div>
         </Card>
-        <Card title={a.splitTitle} meta="Share of runs" style={{ "--i": 2 } as CSSProperties}>
-          <RingSplit rows={rings} center={fmt(tot)} centerSub="RUNS" />
+        <Card title={a.splitTitle} meta="Share of rate checks" style={{ "--i": 2 } as CSSProperties}>
+          <RingSplit rows={rings} center={fmt(tot)} centerSub="CHECKS" />
         </Card>
       </div>
 
       <div className="ma-sec">
-        <h3>Automation runs by month</h3>
+        <h3>Rate checks by month</h3>
         <span>Against the same months last year</span>
       </div>
       <Card style={{ "--i": 3 } as CSSProperties}>

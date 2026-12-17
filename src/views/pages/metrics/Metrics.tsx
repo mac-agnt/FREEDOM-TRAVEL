@@ -97,7 +97,7 @@ export default function Metrics({ v }: { v: any }) {
         <header className="mx-head">
           <div className="mx-head-text">
             <h1>Dashboards</h1>
-            <p>Revenue, cash and delivery across the business, set against the same months last year.</p>
+            <p>Bookings, payments and departures across Freedom Travel and Solo Travel, set against the same months last year.</p>
           </div>
           <div className="mx-head-actions">
             <button type="button" className={v.kpiEdit ? "mx-btn is-on" : "mx-btn"} onClick={v.toggleKpiEdit} aria-pressed={!!v.kpiEdit}>
@@ -142,7 +142,7 @@ export default function Metrics({ v }: { v: any }) {
             <div className="mx-filter-head">
               <div>
                 <b>Add a dashboard</b>
-                <p>Name it the way you'd say it: a depot, a customer group, a project. Pulse builds it from the tools it already reads.</p>
+                <p>Name it the way you'd say it: a destination, a brand, a kind of holiday. Pulse builds it from the tools it already reads.</p>
               </div>
               <button type="button" className="mx-btn" onClick={v.toggleFilterMenu}>
                 Close
@@ -161,7 +161,7 @@ export default function Metrics({ v }: { v: any }) {
               </div>
             )}
             <div className="mx-filter-new">
-              <input value={v.customFilter ?? ""} onChange={v.setCustomFilter} onKeyDown={v.onCustomFilterKey} placeholder="Scotland expansion, late supplier deliveries…" aria-label="Name the new dashboard" ref={nameBox} />
+              <input value={v.customFilter ?? ""} onChange={v.setCustomFilter} onKeyDown={v.onCustomFilterKey} placeholder="Albania demand, cruise bookings…" aria-label="Name the new dashboard" ref={nameBox} />
               <button type="button" className="mx-btn mx-btn-accent" onClick={v.addCustomFilter}>
                 Create dashboard
               </button>

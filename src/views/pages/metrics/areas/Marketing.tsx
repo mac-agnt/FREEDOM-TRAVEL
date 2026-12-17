@@ -6,8 +6,8 @@ import { Alluvial, Quadrant, type Flow, type Point } from "../viz";
 import { sum, type AreaProps } from "./types";
 
 const CH_COLORS = ["var(--c)", "#9fd6f0", "#c8b4f0", "#7fd8a4", "#e2a08c"];
-// How well each channel tends to convert, relative to the rest. Referrals close best.
-const QUALITY: Record<string, number> = { referral: 1.35, direct: 1.12, search: 0.84, "trade shows": 0.7 };
+// How well each channel tends to convert, relative to the rest. Repeat customers and referrals book best.
+const QUALITY: Record<string, number> = { "repeat and referral": 1.35, "walk-in and phone": 1.12, "website and search": 0.84, instagram: 0.8 };
 
 /* Share n out across weights so the parts are whole numbers that add up exactly. */
 function apportion(n: number, weights: number[], caps: number[]) {
@@ -70,7 +70,7 @@ export default function Marketing({ a, color, series }: AreaProps) {
     <>
       <div className="ma-row ma-row-a">
         <Card
-          title="From channel to repeat order"
+          title="From channel to repeat booking"
           meta="Hover a channel to follow it through every stage"
           style={{ "--i": 0 } as CSSProperties}
           actions={<Chip tone="accent">{endToEnd}% end to end</Chip>}
@@ -97,7 +97,7 @@ export default function Marketing({ a, color, series }: AreaProps) {
           <Quadrant points={points} xFmt={(n) => "€" + n.toFixed(2)} yFmt={(n) => n.toFixed(0) + "%"} xLabel="Cost per enquiry" yLabel="Win rate" active={active} onActive={setActive} />
           {best && (
             <p className="ma-note">
-              <b>{best.label}</b> wins {best.y.toFixed(0)}% of what it brings in. Worth asking happy customers for more of them.
+              <b>{best.label}</b> wins {best.y.toFixed(0)}% of what it brings in. Worth asking travellers who came home happy to pass the name on.
             </p>
           )}
         </Card>
